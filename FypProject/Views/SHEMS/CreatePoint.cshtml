@@ -1,0 +1,61 @@
+﻿@model FypProject.Models.BuildingAreaDTO
+@{
+    ViewBag.Title = "CreatePoint";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using (Html.BeginForm("CreatePoint", "SHEMS", FormMethod.Post))
+{
+    <div class="row">
+        <div class="col-12 grid-margin">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-shems"><b>Create Indoor Point</b></h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3 mt-3">
+                                @Html.TextBoxFor(m => m.BuildingAreaPoint, new { @class = "form-control", id = "BuildingAreaPoint", placeholder = "Enter Building Area" })
+                                <label for="pointNo">Building Area Point</label>
+                                @Html.ValidationMessageFor(m => m.BuildingAreaPoint, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3 mt-3">
+                                @if (ViewBag.Options != null)
+                                {
+                                    @Html.DropDownListFor(m => Model.DeviceId, ViewBag.Options as SelectList, "Select Device", new { @class = "js-example-basic-single form-control", @id = "DeviceId" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownListFor(m => Model.DeviceId, Enumerable.Empty<SelectListItem>(), "Select Device", new { @class = "js-example-basic-single form-control" })
+                                }
+                                <label for="floatingInput">Device</label>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class=" row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <div class="col-sm-9">
+                                            <button type="submit"
+                                                    class="btn btn-shems mr-2 ps-4 pe-4">
+                                                Submit
+                                            </button>
+                                            <button class="btn btn-light ms-1 ps-4 pe-4">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+}
+
+

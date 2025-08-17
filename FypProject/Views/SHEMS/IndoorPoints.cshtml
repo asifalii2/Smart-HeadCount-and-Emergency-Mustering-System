@@ -1,0 +1,72 @@
+﻿@model List<FypProject.Models.BuildingAreaDTO>
+@{
+    ViewBag.Title = "IndoorPoints";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Indoor Points</h5>
+                <a href="@Url.Action("CreatePoint","SHEMS")">Add Indoor Point</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped" id="IndoorPoint">
+                    <thead>
+                        <tr>
+                            <th>Sno</th>
+                            <th>Area Id</th>
+                            <th>Area Point</th>
+                            <th>Device</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            long count = 1;
+
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@count</td>
+                                    <td>@item.BuildingAreaId</td>
+                                    <td>@item.BuildingAreaPoint</td>
+                                    <td>@item.DeviceName</td>
+                                    <td>
+                                        <div class="action-buttons text-center">
+                                            <a href="@Url.Action("EditPoint","SHEMS", new {id = item.BuildingAreaId})" class="btn btn-sm btn-primary view-user-btn">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+
+
+                        }
+
+                        @* <tr data-user-id="5">
+                            <td><img src="https://randomuser.me/api/portraits/men/5.jpg" class="user-photo" alt="Michael Brown"></td>
+                            <td><span class="id-card">EMP004</span></td>
+                            <td>Michael Brown</td>
+                            <td>Employee</td>
+                            <td><span class="badge bg-success">Verified</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-primary view-user-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr> *@
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

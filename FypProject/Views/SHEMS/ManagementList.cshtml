@@ -1,0 +1,163 @@
+﻿@model List<FypProject.Models.AdminDTO>
+@{
+    ViewBag.Title = "Management List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Include Font Awesome directly in the view -->
+@* <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet"> *@
+<link href="~/content/assets/fonts/fontawesome.css" rel="stylesheet" />
+
+<style>
+    .transaction-table thead th {
+    background: #f1f1f1;
+    }
+
+    .table-responsive-fixed {
+    max-height: 400px; /* Set your desired height */
+    overflow-y: auto;
+    position: relative;
+    }
+
+    .table-responsive-fixed thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f8f9fa; /* Background to prevent overlap */
+    z-index: 10;
+    }
+
+    .table {
+    border-collapse: collapse;
+    width: 100%;
+    }
+
+    .table thead th,
+    .table tbody td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+    white-space: nowrap; /* Prevent column wrapping */
+    }
+
+    .table tbody td {
+    text-align: center;
+    vertical-align: middle;
+    }
+</style>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="text-shems"><b>Management Directory</b></h2>
+        <div class="dashboard-container">
+            <div class="dashboard-header"></div>
+            <div class="view-toggle my-3">
+                <a href="@Url.Action("CreateAdmin", "SHEMS")" class="btn-shems">
+                    <span class="fas fa-plus"></span> Add Admin
+                </a>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3 user-card-header">
+            <h5>Available Users</h5>
+            <div class="input-group">
+                <input type="text" id="availableSearchInput" class="form-control fancy-search-input" placeholder="Search users...">
+                <button class="btn fancy-search-btn" type="button" id="availableSearchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="table-view" id="tableView" style="display: block;">
+            <div class="table-responsive-fixed">
+                <table class="table table-striped fancy-table employee-table" id="availableUsersTable">
+                    <thead class="text-center">
+                        <tr>
+                            <th class="text-center">Name</th>
+                            <th class="text-center">Email</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-center">
+                        @if (Model != null && Model.Count() != 0)
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td style="font-weight: 500;">@item.userName</td>
+                                    <td>
+                                        @item.email
+                                    </td>
+                                        @if (item.status)
+                                        {
+                                            <td><span class="badge bg-success">Active</span></td>
+                                        }
+                                        else
+                                        {
+                                            <td><span class="badge bg-danger">InActive</span></td>
+                                        }
+                                        <td>
+                                        <a href="@Url.Action("AdminDetails","SHEMS", new {id=item.ID})" class="action-btn view" title="View Details">
+                                                <span class="fas fa-eye"></span>
+                                            </a>
+                                            @* <a href="/Home/EditUser/EMP1001" class="action-btn edit" title="Edit Employee">
+                                                <span class="fas fa-pencil-alt"></span>
+                                            </a> *@
+                                            <a href="@Url.Action("InActiveAdmin","SHEMS", new {id=item.ID})" class="action-btn delete" title="Delete Employee">
+                                                <span class="fas fa-trash-alt"></span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+@* </div> *@
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+    @if (TempData["ShowNotification"] != null)
+    {
+        var status = @Html.Raw(Json.Serialize(TempData["ShowNotification"]));
+        <text>
+                    showNotification(status);
+        </text>
+    }
+
+        function showNotification(status) {
+            showSHEMSNotification('User', 'Deleted', status);
+        }
+    });
+</script>
+
+<script>
+
+
+
+       // Search functionality for selected users table
+    $("#availableSearchInput").on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $("#availableUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+    });
+
+    // Search button click handlers
+    $("#availableSearchBtn").click(function () {
+        const value = $("#availableSearchInput").val().toLowerCase();
+        $("#availableUsersTable tbody tr").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+
+    $("#selectedSearchBtn").click(function () {
+        const value = $("#selectedSearchInput").val().toLowerCase();
+        $("#selectedUsersTable tbody tr").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+</script>

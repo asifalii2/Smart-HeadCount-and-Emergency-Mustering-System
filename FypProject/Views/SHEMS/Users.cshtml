@@ -1,0 +1,970 @@
+﻿@model List<FypProject.Models.E_user>
+@{
+    ViewBag.Title = "Employee List";
+
+    // Adding dummy data if Model is null
+    var employees = Model ?? new List<FypProject.Models.E_user>
+{
+        new FypProject.Models.E_user
+        {
+            E_IdCard = "EMP1001",
+            E_Name = "John Smith",
+            PersonType = "Full-time",
+            Mode = "RFID",
+            UserImage = "https://randomuser.me/api/portraits/men/32.jpg"
+        },
+        new FypProject.Models.E_user
+        {
+            E_IdCard = "EMP1002",
+            E_Name = "Sarah Johnson",
+            PersonType = "Part-time",
+            Mode = "Facial",
+            UserImage = "https://randomuser.me/api/portraits/women/44.jpg"
+        },
+        new FypProject.Models.E_user
+        {
+            E_IdCard = "EMP1003",
+            E_Name = "Michael Chen",
+            PersonType = "Contractor",
+            Mode = "Both",
+            UserImage = ""
+        },
+        new FypProject.Models.E_user
+        {
+            E_IdCard = "EMP1004",
+            E_Name = "Emily Wilson",
+            PersonType = "Full-time",
+            Mode = "RFID",
+            UserImage = "https://randomuser.me/api/portraits/women/65.jpg"
+        },
+        new FypProject.Models.E_user
+        {
+            E_IdCard = "EMP1005",
+            E_Name = "David Kim",
+            PersonType = "Intern",
+            Mode = "Facial",
+            UserImage = "https://randomuser.me/api/portraits/men/22.jpg"
+        }
+    };
+}
+
+<!-- Include Font Awesome directly in the view -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+<style>
+    /* Main container styles */
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    /* Header styles */
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-title {
+        color: #2c3e50;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* Card grid layout */
+    .employee-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    /* Employee card styles */
+    .employee-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+        .employee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .card-header {
+        background: linear-gradient(135deg, #ffcc00, #ff9500);
+        padding: 1.5rem;
+        position: relative;
+        height: 100px;
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .employee-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        position: absolute;
+        bottom: -30px;
+        left: 20px;
+    }
+
+    .no-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #f0f2f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #bdc3c7;
+        font-size: 30px;
+        border: 4px solid white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        position: absolute;
+        bottom: -30px;
+        left: 20px;
+    }
+
+    .card-body {
+        padding: 2.5rem 1.5rem 1.5rem;
+    }
+
+    .employee-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .employee-id {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .employee-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .detail-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #7f8c8d;
+    }
+
+    .detail-text {
+        font-size: 0.9rem;
+        color: #2c3e50;
+    }
+
+    /* Badge styles */
+    .mode-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+        .mode-badge.rfid {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .mode-badge.facial {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .mode-badge.both {
+            background: #fff3e0;
+            color: #ffa000;
+        }
+
+    /* Action buttons */
+    .card-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        border-top: 1px solid #f0f2f5;
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        transition: all 0.2s;
+        color: white;
+        border: none;
+        text-decoration: none;
+    }
+
+        .action-btn.view {
+            background: #1976d2;
+        }
+
+        .action-btn.edit {
+            background: #ffa000;
+        }
+
+        .action-btn.delete {
+            background: #d32f2f;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+        }
+
+    /* Add employee button */
+    .add-employee-btn {
+        background: linear-gradient(135deg, #ffcc00, #ff9500);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+        .add-employee-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 153, 0, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+    /* View toggle */
+    .view-toggle {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .toggle-btn {
+        background: #f0f2f5;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 500;
+        color: #7f8c8d;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #ffcc00, #ff9500);
+            color: white;
+        }
+
+    /* Table view styles (hidden by default) */
+    .table-view {
+        display: none;
+    }
+
+    .employee-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 15px;
+    }
+
+        .employee-table th {
+            background: #f8f9fa;
+            color: #7f8c8d;
+            font-weight: 600;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        .employee-table td {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #f0f2f5;
+            border-bottom: 1px solid #f0f2f5;
+            vertical-align: middle;
+        }
+
+        .employee-table tr:hover td {
+            background: #f8fafc;
+        }
+
+    .table-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-no-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f0f2f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #bdc3c7;
+        font-size: 16px;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="~/Content/Select2/select2.min.css" rel="stylesheet" />
+<link href="~/Content/CustomerAssets/css/select2CSS.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+<style>
+    /* Gradient styles for user cards */
+    .user-card {
+        border-radius: 15px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        border: none;
+        overflow: hidden;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+        .user-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+    .user-card-header {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+        border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+        padding: 15px;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    .user-card h5 {
+        font-weight: 600;
+        color: #333;
+        position: relative;
+        display: inline-block;
+    }
+
+        .user-card h5::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+            border-radius: 3px;
+        }
+
+    /* Cute eye button styles */
+    .cute-eye-btn {
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        border: none;
+        color: white;
+        box-shadow: 0 4px 6px -1px rgba(255, 152, 0, 0.4);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .cute-eye-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient( 90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100% );
+            transition: all 0.6s ease;
+        }
+
+        .cute-eye-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 8px -2px rgba(255, 152, 0, 0.5);
+        }
+
+            .cute-eye-btn:hover::before {
+                left: 100%;
+            }
+
+            .cute-eye-btn:hover i {
+                animation: blink 1s ease;
+            }
+
+    @@keyframes blink {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(0.8);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Search input and button styles */
+    .fancy-search-input {
+        border-radius: 20px 0 0 20px;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        padding: 8px 15px;
+        transition: all 0.3s ease;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+        .fancy-search-input:focus {
+            border-color: #ffc107;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.25);
+        }
+
+    .fancy-search-btn {
+        border-radius: 0 20px 20px 0;
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        border: none;
+        color: white;
+        padding: 8px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .fancy-search-btn:hover {
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            transform: translateX(2px);
+        }
+
+    /* Table styles */
+    .fancy-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+    }
+
+        .fancy-table thead th {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+            color: #333;
+            font-weight: 600;
+            padding: 12px;
+            border-bottom: 2px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .fancy-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .fancy-table tbody tr:hover {
+                background-color: rgba(255, 193, 7, 0.05);
+            }
+
+        .fancy-table tbody td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            vertical-align: middle;
+        }
+
+    /* Badge styles */
+    .fancy-badge-success {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .fancy-badge-danger {
+        background: linear-gradient(135deg, #f44336 0%, #e53935 100%);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    /* User photo styles */
+    .user-photo {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #ffc107;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Action buttons container */
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+    }
+
+    /* ID Card style */
+    .id-card {
+        font-family: monospace;
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Employee Directory</h1>
+        <a href="@Url.Action("CreateUser", "SHEMS")" class="add-employee-btn">
+            <span class="fas fa-plus"></span> Add New Employee
+        </a>
+    </div>
+
+    <div class="view-toggle">
+        <button class="toggle-btn active" id="cardViewBtn" onclick="toggleView('card')">
+            <span class="fas fa-th"></span> Card View
+        </button>
+        <button class="toggle-btn" id="tableViewBtn" onclick="toggleView('table')">
+            <span class="fas fa-list"></span> Table View
+        </button>
+    </div>
+
+    <!-- Card View -->
+    <div class="employee-grid" id="cardView">
+        @foreach (var employee in employees)
+        {
+            <div class="employee-card">
+                <div class="card-header">
+                    @if (!string.IsNullOrEmpty(employee.UserImage))
+                    {
+                        <img src="@employee.UserImage" class="employee-avatar" alt="@employee.E_Name" />
+                    }
+                    else
+                    {
+                        <div class="no-avatar">
+                            <span class="fas fa-user"></span>
+                        </div>
+                    }
+                </div>
+                <div class="card-body">
+                    <h3 class="employee-name">@employee.E_Name</h3>
+                    <p class="employee-id">ID: @employee.E_IdCard</p>
+
+                    <div class="employee-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <span class="fas fa-briefcase"></span>
+                            </div>
+                            <div class="detail-text">@employee.PersonType</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <span class="fas fa-key"></span>
+                            </div>
+                            <div class="detail-text">
+                                @if (employee.Mode == "RFID")
+                                {
+                                    <span class="mode-badge rfid">RFID Card</span>
+                                }
+                                else if (employee.Mode == "Facial")
+                                {
+                                    <span class="mode-badge facial">Facial Recognition</span>
+                                }
+                                else if (employee.Mode == "Both")
+                                {
+                                    <span class="mode-badge both">RFID + Facial</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a href="@Url.Action("DetailUser", "Home", new { id = employee.E_IdCard })" class="action-btn view" title="View Details">
+                            <span class="fas fa-eye"></span>
+                        </a>
+                        <a href="@Url.Action("EditUser", "Home", new { id = employee.E_IdCard })" class="action-btn edit" title="Edit Employee">
+                            <span class="fas fa-pencil-alt"></span>
+                        </a>
+                        <a href="@Url.Action("DeleteUser", "Home", new { id = employee.E_IdCard })" class="action-btn delete" title="Delete Employee">
+                            <span class="fas fa-trash-alt"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="card p-3 user-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 user-card-header">
+            <h5>Available Users</h5>
+            <div class="input-group">
+                <input type="text" id="availableSearchInput" class="form-control fancy-search-input" placeholder="Search users...">
+                <button class="btn fancy-search-btn" type="button" id="availableSearchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="table-view" id="tableView">
+            <div class="table-responsive">
+                <table class="table table-striped fancy-table employee-table" id="availableUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>ID Card</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Authentication</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-user-id="1">
+                            <td><img src="https://randomuser.me/api/portraits/men/1.jpg" class="user-photo" alt="John Doe"></td>
+                            <td><span class="id-card">EMP001</span></td>
+                            <td>John Doe</td>
+                            <td>Employee</td>
+                            <td><span class="badge fancy-badge-success">Verified</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm view-user-btn cute-eye-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr data-user-id="2">
+                            <td><img src="https://randomuser.me/api/portraits/women/2.jpg" class="user-photo" alt="Jane Smith"></td>
+                            <td><span class="id-card">EMP002</span></td>
+                            <td>Jane Smith</td>
+                            <td>Employee</td>
+                            <td><span class="badge fancy-badge-success">Verified</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm view-user-btn cute-eye-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr data-user-id="3">
+                            <td><img src="https://randomuser.me/api/portraits/men/3.jpg" class="user-photo" alt="Robert Johnson"></td>
+                            <td><span class="id-card">CON001</span></td>
+                            <td>Robert Johnson</td>
+                            <td>Contractor</td>
+                            <td><span class="badge fancy-badge-danger">Pending</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm view-user-btn cute-eye-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr data-user-id="4">
+                            <td><img src="https://randomuser.me/api/portraits/women/4.jpg" class="user-photo" alt="Emily Davis"></td>
+                            <td><span class="id-card">EMP003</span></td>
+                            <td>Emily Davis</td>
+                            <td>Employee</td>
+                            <td><span class="badge fancy-badge-success">Verified</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm view-user-btn cute-eye-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr data-user-id="5">
+                            <td><img src="https://randomuser.me/api/portraits/men/5.jpg" class="user-photo" alt="Michael Brown"></td>
+                            <td><span class="id-card">EMP004</span></td>
+                            <td>Michael Brown</td>
+                            <td>Employee</td>
+                            <td><span class="badge fancy-badge-success">Verified</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm view-user-btn cute-eye-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function toggleView(viewType) {
+        const cardView = document.getElementById('cardView');
+        const tableView = document.getElementById('tableView');
+        const cardViewBtn = document.getElementById('cardViewBtn');
+        const tableViewBtn = document.getElementById('tableViewBtn');
+
+        if (viewType === 'card') {
+            cardView.style.display = 'grid';
+            tableView.style.display = 'none';
+            cardViewBtn.classList.add('active');
+            tableViewBtn.classList.remove('active');
+        } else {
+            cardView.style.display = 'none';
+            tableView.style.display = 'block';
+            cardViewBtn.classList.remove('active');
+            tableViewBtn.classList.add('active');
+        }
+    }
+</script>
+<script src="~/Content/CustomerAssets/js/jquery-1.7.min.js"></script>
+<script src="~/Content/Select2/select2.js"></script>
+<script>
+
+    // User data card and table functionality
+    $(document).ready(function () {
+        // Handle eye button click
+        $(document).on("click", ".view-user-btn", function () {
+            // Get the row that contains this button
+            const row = $(this).closest('tr');
+
+            // Clone the row for the selected users table (without the action column)
+            const clonedRow = row.clone();
+            clonedRow.find('td:last-child').remove(); // Remove the action column
+
+            // Add the cloned row to the selected users table
+            $("#selectedUsersTable tbody").append(clonedRow);
+
+            // Remove the original row from the available users table
+            row.remove();
+        });
+
+        // Search functionality for available users table
+        $("#availableSearchInput").on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $("#availableUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Search functionality for selected users table
+        $("#selectedSearchInput").on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $("#selectedUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Search button click handlers
+        $("#availableSearchBtn").click(function () {
+            const value = $("#availableSearchInput").val().toLowerCase();
+            $("#availableUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        $("#selectedSearchBtn").click(function () {
+            const value = $("#selectedSearchInput").val().toLowerCase();
+            $("#selectedUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Add the enhancement function to apply the fancy styling
+        enhanceUserCards();
+    });
+
+    // Function to enhance the user cards with fancy styling
+    function enhanceUserCards() {
+        // Add classes to the user cards
+        const userCards = document.querySelectorAll(".row.mt-4 .card");
+        userCards.forEach((card) => {
+            card.classList.add("user-card");
+
+            // Find the header div and add class
+            const header = card.querySelector(".d-flex.justify-content-between");
+            if (header) {
+                header.classList.add("user-card-header");
+            }
+
+            // Enhance search inputs and buttons
+            const searchInput = card.querySelector('input[type="text"]');
+            if (searchInput) {
+                searchInput.classList.add("fancy-search-input");
+            }
+
+            const searchBtn = card.querySelector(".btn-outline-secondary");
+            if (searchBtn) {
+                searchBtn.classList.add("fancy-search-btn");
+                searchBtn.classList.remove("btn-outline-secondary");
+            }
+
+            // Enhance tables
+            const table = card.querySelector("table");
+            if (table) {
+                table.classList.add("fancy-table");
+            }
+        });
+
+        // Enhance eye buttons
+        const eyeButtons = document.querySelectorAll(".view-user-btn");
+        eyeButtons.forEach((btn) => {
+            btn.classList.add("cute-eye-btn");
+            btn.classList.remove("btn-primary");
+
+            // Add a subtle animation when clicking the button
+            btn.addEventListener("click", function (e) {
+                this.style.transform = "scale(0.9)";
+                setTimeout(() => {
+                    this.style.transform = "";
+                }, 150);
+
+                // Add a small confetti effect
+                createConfetti(e.clientX, e.clientY);
+            });
+        });
+
+        // Enhance badges
+        const successBadges = document.querySelectorAll(".badge.bg-success");
+        successBadges.forEach((badge) => {
+            badge.classList.add("fancy-badge-success");
+            badge.classList.remove("bg-success");
+        });
+
+        const dangerBadges = document.querySelectorAll(".badge.bg-danger");
+        dangerBadges.forEach((badge) => {
+            badge.classList.add("fancy-badge-danger");
+            badge.classList.remove("bg-danger");
+        });
+    }
+
+    // Simple confetti effect when clicking the eye button
+    function createConfetti(x, y) {
+        const colors = ["#FFC107", "#FF9800", "#FFD54F", "#FFB74D"];
+
+        for (let i = 0; i < 15; i++) {
+            const div = document.createElement("div");
+            div.style.position = "fixed";
+            div.style.left = x - 10 + Math.random() * 20 + "px";
+            div.style.top = y - 10 + Math.random() * 20 + "px";
+            div.style.width = 3 + Math.random() * 5 + "px";
+            div.style.height = 3 + Math.random() * 5 + "px";
+            div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            div.style.borderRadius = "50%";
+            div.style.pointerEvents = "none";
+            div.style.zIndex = "9999";
+            div.style.opacity = "1";
+            div.style.transform = `translate(${(Math.random() - 0.5) * 50}px, ${(Math.random() - 0.5) * 50}px)`;
+            div.style.transition = "all 0.8s ease";
+
+            document.body.appendChild(div);
+
+            setTimeout(() => {
+                div.style.opacity = "0";
+                div.style.transform = `translate(${(Math.random() - 0.5) * 100}px, ${(Math.random() - 0.5) * 100}px)`;
+                setTimeout(() => {
+                    document.body.removeChild(div);
+                }, 800);
+            }, 100);
+        }
+    }
+    $(document).ready(function () {
+        // Basic search functionality for immediate filtering
+        $("#searchInput").on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $("#dataTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Search button click handler
+        $("#searchButton").click(function () {
+            const value = $("#searchInput").val().toLowerCase();
+            $("#dataTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // AJAX search implementation for server-side filtering
+        var searchTimer;
+        $("#ajaxSearchInput").on("keyup", function () {
+            clearTimeout(searchTimer);
+            var searchText = $(this).val();
+
+            // Add loading indicator
+            $("#searchResults").html('<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading...</div>');
+
+            searchTimer = setTimeout(function () {
+                $.ajax({
+                    url: '/YourController/Search',  // Replace with your actual controller and action
+                    type: "GET",
+                    data: { searchTerm: searchText },
+                    success: function (data) {
+                        $("#searchResults").html(data);
+                    },
+                    error: function (error) {
+                        console.log("Error:", error);
+                        $("#searchResults").html('<div class="text-danger">Error loading results</div>');
+                    }
+                });
+            }, 500); // Delay to prevent too many requests
+        });
+
+        // Form submission with Enter key
+        $("#searchInput, #ajaxSearchInput").on("keypress", function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $(this).closest("form").submit();
+            }
+        });
+
+        // Clear search results
+        $("#clearSearch").click(function () {
+            $("#searchInput, #ajaxSearchInput").val("");
+            $("#dataTable tbody tr").show();
+            $("#searchResults").html("");
+        });
+    });
+</script>

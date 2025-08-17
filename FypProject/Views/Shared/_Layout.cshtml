@@ -1,0 +1,2128 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<!-- [Head] start -->
+<head>
+    <title>SHEMS</title>
+    <!-- [Meta] -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Berry is trending dashboard template made using Bootstrap 5 design framework. Berry is available in Bootstrap, React, CodeIgniter, Angular,  and .net Technologies.">
+    <meta name="keywords" content="Bootstrap admin template, Dashboard UI Kit, Dashboard Template, Backend Panel, react dashboard, angular dashboard">
+    <meta name="author" content="codedthemes">
+
+    <!-- [Favicon] icon -->
+    <link rel="icon" href="~/content/assets/images/logo/ressential-logo-small.png" type="image/x-icon">
+    <!-- [Google Font] Family -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" id="main-font-link">
+    <!-- [Tabler Icons] https://tablericons.com -->
+    <link rel="stylesheet" href="~/content/assets/fonts/tabler-icons.min.css">
+    <!-- [Feather Icons] https://feathericons.com -->
+    <link rel="stylesheet" href="~/content/assets/fonts/feather.css">
+    <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+    <link rel="stylesheet" href="~/content/assets/fonts/fontawesome.css">
+    <!-- [Material Icons] https://fonts.google.com/icons -->
+    <link rel="stylesheet" href="~/content/assets/fonts/material.css">
+    <!-- [Template CSS Files] -->
+    <link rel="stylesheet" href="~/content/assets/css/style.css" id="main-style-link">
+	<link rel="stylesheet" href="~/content/assets/css/style-preset.css">
+	<link href="~/content/assets/css/bootstrap-icons.css" rel="stylesheet" />
+    @* <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet"> *@
+    <link href="~/content/assets/css/myStyle.css" rel="stylesheet" />
+    @* <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> *@
+	<script src="~/content/customerassets/js/jquery-3.6.0.min.js"></script>
+
+    @* <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> *@
+	<script src="~/content/customerassets/js/sweetalert2.js"></script>
+    <style>
+        h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: white;
+            text-align: center;
+        }
+
+        canvas {
+            margin: 0 auto;
+            display: block;
+        }
+
+        .pie-chart {
+            height: 200px;
+            width: 200px;
+            margin: 0 auto;
+        }
+
+        .settings-icon {
+            font-size: 24px;
+            color: #333;
+            cursor: pointer;
+        }
+    </style>
+    <style>
+        /* Main container styles */
+      /*   .dashboard-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        } */
+
+        /* Card grid layout */
+        .employee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Employee card styles */
+        .employee-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .employee-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            }
+
+        .card-header {
+            background: linear-gradient(135deg, #ffcc00, #ff9500);
+            padding: 1.5rem;
+            position: relative;
+            height: 100px;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .employee-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            bottom: -30px;
+            left: 20px;
+        }
+
+        .no-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bdc3c7;
+            font-size: 30px;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            bottom: -30px;
+            left: 20px;
+        }
+
+        .card-body {
+            padding: 2.5rem 1.5rem 1.5rem;
+        }
+
+        .employee-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .employee-id {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .employee-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f8c8d;
+        }
+
+        .detail-text {
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        /* Badge styles */
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+            .mode-badge.rfid {
+                background: #e3f2fd;
+                color: #1976d2;
+            }
+
+            .mode-badge.facial {
+                background: #e8f5e9;
+                color: #388e3c;
+            }
+
+            .mode-badge.both {
+                background: #fff3e0;
+                color: #ffa000;
+            }
+
+        /* Action buttons */
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            border-top: 1px solid #f0f2f5;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            color: white;
+            border: none;
+            text-decoration: none;
+        }
+
+            .action-btn.view {
+                background: #1976d2;
+            }
+
+            .action-btn.edit {
+                background: #ffa000;
+            }
+
+            .action-btn.delete {
+                background: #d32f2f;
+            }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+                text-decoration: none;
+            }
+
+        /* Add employee button */
+        .btn-shems {
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+            .btn-shems:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(255, 153, 0, 0.3);
+                color: white;
+                text-decoration: none;
+            }
+
+        .text-shems {
+            /* --bs-text-opacity: 1; */
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text; /* For some modern browsers */
+            text-fill-color: transparent; /* For extra support */
+        }
+
+        .pc-sidebar .pc-navbar > .pc-item.active > .pc-link:after {
+            /* background: var(--pc-sidebar-active-color); */
+            background: linear-gradient(135deg, #ffcc00, #ff9500);
+        }
+
+        /* View toggle */
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+            /* margin-bottom: 1.5rem; */
+        }
+
+        .toggle-btn {
+            background: #f0f2f5;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .toggle-btn.active {
+                background: linear-gradient(135deg, #ffcc00, #ff9500);
+                color: white;
+            }
+
+        /* Table view styles (hidden by default) */
+        .table-view {
+            display: none;
+        }
+
+        .employee-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+        }
+
+            .employee-table th {
+                background: #f8f9fa;
+                color: #7f8c8d;
+                font-weight: 600;
+                padding: 12px 15px;
+                text-align: left;
+            }
+
+            .employee-table td {
+                padding: 15px;
+                background: white;
+                border-top: 1px solid #f0f2f5;
+                border-bottom: 1px solid #f0f2f5;
+                vertical-align: middle;
+            }
+
+            .employee-table tr:hover td {
+                background: #f8fafc;
+            }
+
+        .table-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-no-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bdc3c7;
+            font-size: 16px;
+        }
+    </style>
+    <style>
+        /* Modern color palette */
+        :root {
+            --primary: #ffb700;
+            --primary-light: #ffc800;
+            --secondary: #ff9500;
+            --accent: #ffd000;
+            --text-dark: #2b2d42;
+            --text-light: #8d99ae;
+            --bg-light: #f8f9fa;
+            --bg-white: #ffffff;
+            --shadow: 0 8px 25px rgba(255, 183, 0, 0.25);
+            --border-radius: 12px;
+            --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Main container */
+        .employee-form-container {
+            max-width: 1025px;
+            margin: 40px auto;
+            background: var(--bg-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+        }
+
+        /* Decorative elements */
+        .decorative-shape {
+            position: absolute;
+            z-index: 0;
+        }
+
+        .shape-1 {
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.2), rgba(255, 149, 0, 0.2));
+            border-radius: 50%;
+        }
+
+        .shape-2 {
+            bottom: -30px;
+            left: -30px;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.15), rgba(255, 149, 0, 0.15));
+            border-radius: 50%;
+        }
+
+        /* Form header */
+        .form-header {
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            padding: 25px 30px;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+            .form-header h2 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 600;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+                display: flex;
+                align-items: center;
+            }
+
+                .form-header h2 svg {
+                    margin-right: 12px;
+                }
+
+            .form-header p {
+                margin: 8px 0 0 0;
+                opacity: 0.9;
+                font-size: 14px;
+                font-weight: 400;
+            }
+
+        /* Form content */
+        .form-content {
+            display: flex;
+            padding: 30px;
+            background: var(--bg-white);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Image section */
+        .image-section {
+            width: 220px;
+            margin-right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-upload-container {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .image-preview-wrapper {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px dashed rgba(255, 183, 0, 0.3);
+        }
+
+            .image-preview-wrapper:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+                border-color: rgba(255, 183, 0, 0.6);
+            }
+
+        .image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .image-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            padding: 20px;
+            text-align: center;
+        }
+
+            .image-placeholder svg {
+                width: 60px;
+                height: 60px;
+                margin-bottom: 15px;
+                color: var(--primary-light);
+            }
+
+            .image-placeholder p {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+        .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to right, rgba(255, 183, 0, 0.9), rgba(255, 149, 0, 0.9));
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-preview-wrapper:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .image-requirements {
+            background: rgba(255, 183, 0, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-dark);
+            width: 100%;
+        }
+
+            .image-requirements h4 {
+                margin: 0 0 8px 0;
+                font-size: 13px;
+                color: var(--primary);
+                display: flex;
+                align-items: center;
+            }
+
+                .image-requirements h4 svg {
+                    margin-right: 5px;
+                    width: 14px;
+                    height: 14px;
+                }
+
+            .image-requirements ul {
+                margin: 0;
+                padding-left: 20px;
+            }
+
+            .image-requirements li {
+                margin-bottom: 4px;
+            }
+
+        /* Fields section */
+        .fields-section {
+            flex: 1;
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: var(--text-dark);
+                font-weight: 600;
+                font-size: 14px;
+                transition: all 0.3s ease;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+        }
+
+            .form-control:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(255, 183, 0, 0.15);
+                outline: none;
+            }
+
+            .form-control::placeholder {
+                color: #bdbdbd;
+            }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238d99ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .text-muted {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+            .text-muted svg {
+                width: 14px;
+                height: 14px;
+                margin-right: 5px;
+            }
+
+        .field-icon {
+            position: absolute;
+            top: 38px;
+            left: 14px;
+            color: var(--text-light);
+        }
+
+        .has-icon .form-control {
+            padding-left: 40px;
+        }
+
+        /* Form footer */
+        .form-footer {
+            padding: 20px 30px;
+            background: var(--bg-light);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Button styling */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+        }
+
+            .btn svg {
+                width: 18px;
+                height: 18px;
+                margin-right: 8px;
+            }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 183, 0, 0.3);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(255, 183, 0, 0.4);
+            }
+
+            .btn-primary:active {
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(255, 183, 0, 0.4);
+            }
+
+
+        /* Authentication method cards */
+        .auth-methods {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .auth-method-card {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .auth-method-card:hover {
+                border-color: #d0d0d0;
+                background: var(--bg-light);
+            }
+
+            .auth-method-card.selected {
+                border-color: var(--primary);
+                background: rgba(255, 183, 0, 0.05);
+            }
+
+            .auth-method-card input[type="radio"] {
+                position: absolute;
+                opacity: 0;
+            }
+
+        .auth-method-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 183, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+            .auth-method-icon svg {
+                width: 20px;
+                height: 20px;
+                color: var(--primary);
+            }
+
+        .auth-method-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .auth-method-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        .auth-method-check {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .auth-method-card.selected .auth-method-check {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Animations */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .employee-form-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            .form-content {
+                flex-direction: column;
+            }
+
+            .image-section {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 30px;
+            }
+
+            .image-upload-container {
+                margin: 0 auto;
+            }
+
+            .auth-methods {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <style>
+        /* Gradient styles for user cards */
+        .user-card {
+            border-radius: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+            .user-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+                background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+            }
+
+            .user-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+
+        .user-card-header {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+            border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+            padding: 15px;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        .user-card h5 {
+            font-weight: 600;
+            color: #333;
+            position: relative;
+            display: inline-block;
+        }
+
+            .user-card h5::after {
+                content: "";
+                position: absolute;
+                bottom: -5px;
+                left: 0;
+                width: 40px;
+                height: 3px;
+                background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+                border-radius: 3px;
+            }
+
+        /* Cute eye button styles */
+        .cute-eye-btn {
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(255, 152, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .cute-eye-btn::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient( 90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100% );
+                transition: all 0.6s ease;
+            }
+
+            .cute-eye-btn:hover {
+                transform: scale(1.1);
+                box-shadow: 0 6px 8px -2px rgba(255, 152, 0, 0.5);
+            }
+
+                .cute-eye-btn:hover::before {
+                    left: 100%;
+                }
+
+                .cute-eye-btn:hover i {
+                    animation: blink 1s ease;
+                }
+
+        @@keyframes blink {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(0.8);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Search input and button styles */
+        .fancy-search-input {
+            border-radius: 20px 0 0 20px;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            padding: 8px 15px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+            .fancy-search-input:focus {
+                border-color: #ffc107;
+                box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.25);
+            }
+
+        .fancy-search-btn {
+            border-radius: 0 20px 20px 0;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            transition: all 0.3s ease;
+        }
+
+            .fancy-search-btn:hover {
+                background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+                transform: translateX(2px);
+            }
+
+        .pc-header .pc-head-link.head-link-secondary {
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            color: white;
+        }
+
+            .pc-header .pc-head-link.head-link-secondary > i {
+                color: white;
+            }
+
+        /* Table styles */
+        .fancy-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+            .fancy-table thead th {
+                background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+                color: #333;
+                font-weight: 600;
+                padding: 12px;
+                border-bottom: 2px solid rgba(255, 193, 7, 0.3);
+            }
+
+            .fancy-table tbody tr {
+                transition: all 0.2s ease;
+            }
+
+                .fancy-table tbody tr:hover {
+                    background-color: rgba(255, 193, 7, 0.05);
+                }
+
+            .fancy-table tbody td {
+                padding: 12px;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                vertical-align: middle;
+            }
+
+        /* Badge styles */
+        .fancy-badge-success {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .fancy-badge-danger {
+            background: linear-gradient(135deg, #f44336 0%, #e53935 100%);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* User photo styles */
+        .user-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffc107;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Action buttons container */
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* ID Card style */
+        .id-card {
+            font-family: monospace;
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            font-size: 0.85rem;
+        }
+    </style>
+
+
+    @* Notification css *@
+    <style>
+        .notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .notification {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            margin-bottom: 12px;
+            pointer-events: auto;
+            position: relative;
+        }
+
+            .notification.show {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            .notification.hide {
+                transform: translateX(400px);
+                opacity: 0;
+                margin-bottom: 0;
+                max-height: 0;
+                transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+        }
+
+        .avatar-container {
+            position: relative;
+            margin-right: 12px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .booking-icon {
+            position: absolute;
+            bottom: -4px;
+            left: -4px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+            .booking-icon::before {
+                content: '';
+                width: 8px;
+                height: 8px;
+                background: white;
+                border-radius: 1px;
+            }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-text {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333;
+            font-weight: 400;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #000;
+        }
+
+        .room-type {
+            /* color: #007bff; */
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text; /* For some modern browsers */
+            text-fill-color: transparent; /* For extra support */
+            font-weight: 500;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 18px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+            .close-btn:hover {
+                background: #f5f5f5;
+                color: #666;
+            }
+
+        .demo-controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            max-width: 350px;
+        }
+
+        .demo-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s ease;
+            margin: 3px;
+            display: inline-block;
+        }
+
+            .demo-btn:hover {
+                background: #0056b3;
+            }
+
+            .demo-btn.multi {
+                background: #28a745;
+            }
+
+                .demo-btn.multi:hover {
+                    background: #1e7e34;
+                }
+
+            .demo-btn.clear {
+                background: #dc3545;
+            }
+
+                .demo-btn.clear:hover {
+                    background: #c82333;
+                }
+
+        .demo-title {
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 14px;
+        }
+    </style>
+
+</head>
+<!-- [Head] end -->
+<!-- [Body] Start -->
+<body>
+    <!-- [ Pre-loader ] start -->
+    <div class="loader-bg">
+        <div class="loader-track">
+            <div class="loader-fill"></div>
+        </div>
+    </div>
+    <!-- [ Pre-loader ] End -->
+    <!-- [ Sidebar Menu ] start -->
+    <nav class="pc-sidebar">
+        <div class="navbar-wrapper">
+            <div class="m-header mt-3">
+                <div class="col">
+                    <a href="../dashboard/index.html" class="b-brand text-primary">
+                        <!-- ========   Change your logo from here   ============ -->
+                        @*<img src="~/content/assets/images/logo/ressential-logo.png" height="120" />*@
+                        <h2 class="text-shems mt-3"><b>Smart HeadCount And Emergency Mustering System</b></h2>
+                    </a>
+                </div>
+            </div>
+            <div class="navbar-content">
+                <ul class="pc-navbar">
+                    <li class="pc-item pc-caption">
+                        <h2 class="text-shems border-bottom border-3 "><b>SHEMS</b></h2>
+                        <i class="ti ti-dashboard"></i>
+                    </li>
+
+                    <li class="pc-item pc-hasmenu">
+                        <a href="@Url.Action("Dashboard","SHEMS")" class="pc-link text-shems">
+                            @*<span class="pc-micon"><i class="bi bi-box-seam-fill"></i></span><span class="pc-mtext">*@
+                            <span class="pc-micon"><i class="bi bi-display"></i></span><span class="pc-mtext">
+                                Dashboard
+                            </span>@*<span class="pc-arrow"><i data-feather="chevron-right"></i></span>*@
+                        </a>
+                        @*<ul class="pc-submenu">
+                <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/ItemList">All</a></li>
+                <li class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link text-shems">Requisition<span class="pc-arrow"><i data-feather="chevron-right"></i></span></a>
+                    <ul class="pc-submenu">
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/RequisitionList">All</a></li>
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateRequisition">Create</a></li>
+                    </ul>
+                </li>
+
+                <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/ReceiveStockList">Receive Stock</a></li>
+                <li class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link text-shems">Stock Return<span class="pc-arrow"><i data-feather="chevron-right"></i></span></a>
+                    <ul class="pc-submenu">
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/StockReturnList">All</a></li>
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateStockReturn">Create</a></li>
+                    </ul>
+                </li>
+
+                <li class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link text-shems"> Consume <span class="pc-arrow"><i data-feather="chevron-right"></i></span></a>
+                    <ul class="pc-submenu">
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/ConsumeList">All</a></li>
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateConsume">Create</a></li>
+                    </ul>
+                </li>
+
+                <li class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link text-shems"> Wastage <span class="pc-arrow"><i data-feather="chevron-right"></i></span></a>
+                    <ul class="pc-submenu">
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/WastageList">All</a></li>
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateWastage">Create</a></li>
+                    </ul>
+                </li>
+
+            </ul>*@
+                    </li>
+
+                    <li class="pc-item pc-hasmenu">
+                        <a href="#!" class="pc-link text-shems">
+                            <span class="pc-micon">
+                                <i class="fas fa-eye"></i>
+                                @*<span class="pc-micon"><i class="fas fa-th"></i>*@
+                            </span><span class="pc-mtext">
+                                Emergency
+                            </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                        </a>
+                        <ul class="pc-submenu">
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("EmergencyHelpline","SHEMS")">Helpline</a></li>
+                            @*<li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateCategory">Create</a></li>*@
+                        </ul>
+                    </li>
+
+                    @*<li class="pc-item pc-hasmenu">
+            <a href="#!" class="pc-link text-shems">
+                <span class="pc-micon"><i class="fas fa-utensils"></i></span><span class="pc-mtext">
+                    Product
+                </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+            </a>
+            <ul class="pc-submenu">
+                <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/ProductList">All</a></li>
+                <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateProduct">Create</a></li>
+            </ul>
+        </li>*@
+
+                    @*<li class="pc-item pc-hasmenu">
+            <a href="#!" class="pc-link text-shems">
+                <span class="pc-micon"><i class="fas fa-shopping-cart"></i></span><span class="pc-mtext">
+                    Order
+                </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+            </a>
+            <ul class="pc-submenu">
+                <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/OrderList">All</a></li>
+                <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateOrder">Create</a></li>
+                <li class="pc-item pc-hasmenu">
+                    <a href="#!" class="pc-link text-shems">Order Return<span class="pc-arrow"><i data-feather="chevron-right"></i></span></a>
+                    <ul class="pc-submenu">
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/OrderReturnList">All</a></li>
+                        <li class="pc-item"><a class="pc-link text-shems" href="/Kitchen/CreateOrderReturn">Create</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>*@
+                    @*<li class="pc-item pc-hasmenu">
+            <a href="/Kitchen/OrderView" class="pc-link text-shems">
+                <span class="pc-micon"><i class="fas fa-eye"></i></span><span class="pc-mtext">
+                    Order View
+                </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+            </a>
+        </li>*@
+                    @*<li class="pc-item pc-hasmenu">
+            <a href="/Kitchen/ChefView" class="pc-link text-shems">
+                <span class="pc-micon"><i class="bi bi-display"></i></span><span class="pc-mtext">
+                    Chef View
+                </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+            </a>
+        </li>*@
+                    <li class="pc-item pc-hasmenu">
+                        <a href="#" class="pc-link text-shems">
+                            <span class="pc-micon"><i class="fas fa-user"></i></span><span class="pc-mtext">
+                                Users
+                            </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                        </a>
+                        <ul class="pc-submenu">
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("UserList","SHEMS")">Users List</a></li>
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("CreateUser","SHEMS")">User Setup</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="pc-item pc-hasmenu">
+                        <a href="#" class="pc-link text-shems">
+                            <span class="pc-micon"><i class="fas fa-building"></i></span><span class="pc-mtext">
+                                Indoor Point
+                            </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                        </a>
+                        <ul class="pc-submenu">
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("IndoorPoints","SHEMS")">IndoorPoints</a></li>
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("CreatePoint","SHEMS")">Add Point</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="pc-item pc-hasmenu">
+                        <a href="#" class="pc-link text-shems">
+                            <span class="pc-micon"><i class="fas fa-building"></i></span><span class="pc-mtext">
+                                Device Setup
+                            </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                        </a>
+                        <ul class="pc-submenu">
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("Devices","SHEMS")">Devices</a></li>
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("AddDevice","SHEMS")">Add Device</a></li>
+                        </ul>
+                    </li>
+                    <li class="pc-item pc-hasmenu">
+                        <a href="#" class="pc-link text-shems">
+                            <span class="pc-micon"><i class="fas fa-user"></i></span><span class="pc-mtext">
+                                Administrator
+                            </span><span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+                        </a>
+                        <ul class="pc-submenu">
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("ManagementList","SHEMS")">Admin List</a></li>
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("CreateAdmin","SHEMS")">Admin Setup</a></li>
+                        </ul>
+                    </li>
+                    <li class="pc-item pc-hasmenu">
+                        <a href="#" class="pc-link text-shems">
+                            <span class="pc-micon"><i class="fas fa-file-alt"></i></span><span class="pc-mtext">
+                                Report
+                            </span>
+                        </a>
+                        <ul class="pc-submenu">
+                            @* <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("Report","SHEMS")">Protocol Report</a></li> *@
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("AttendanceReport","SHEMS")">Attendance Report</a></li>
+                            <li class="pc-item"><a class="pc-link text-shems" href="@Url.Action("EmployeeLoggingReport","SHEMS")">Employee Tracking Report</a></li>
+                        </ul>
+                    </li>
+
+
+                </ul>
+
+            </div>
+        </div>
+    </nav>
+    <!-- [ Sidebar Menu ] end --> <!-- [ Header Topbar ] start -->
+    <header class="pc-header">
+        <div class="header-wrapper">
+            <!-- [Mobile Media Block] start -->
+            <div class="me-auto pc-mob-drp">
+                <ul class="list-unstyled">
+                    <li class="pc-h-item header-mobile-collapse">
+                        <a href="#" class="pc-head-link head-link-secondary ms-0" id="sidebar-hide">
+                            <i class="ti ti-menu-2"></i>
+                        </a>
+                    </li>
+                    <li class="pc-h-item pc-sidebar-popup">
+                        <a href="#" class="pc-head-link head-link-secondary ms-0" id="mobile-collapse">
+                            <i class="ti ti-menu-2"></i>
+                        </a>
+                    </li>
+
+                    <!--[Removed Search Bar]-->
+                    @*<li class="dropdown pc-h-item d-inline-flex d-md-none">
+                            <a class="pc-head-link head-link-secondary dropdown-toggle arrow-none m-0" data-bs-toggle="dropdown" href="#"
+                               role="button" aria-haspopup="false" aria-expanded="false">
+                                <i class="ti ti-search"></i>
+                            </a>
+                            <div class="dropdown-menu pc-h-dropdown drp-search">
+                                <form class="px-3">
+                                    <div class="form-group mb-0 d-flex align-items-center">
+                                        <i data-feather="search"></i>
+                                        <input type="search" class="form-control border-0 shadow-none" placeholder="Search here. . .">
+                                    </div>
+                                </form>
+                            </div>
+                        </li>
+                        <li class="pc-h-item d-none d-md-inline-flex">
+                            <form class="header-search">
+                                <i data-feather="search" class="icon-search"></i>
+                                <input type="search" class="form-control" placeholder="Search here. . .">
+                                <button class="btn btn-light-secondary btn-search"><i class="ti ti-adjustments-horizontal"></i></button>
+                            </form>
+                        </li>*@
+                </ul>
+            </div>
+            <!-- [Mobile Media Block end] -->
+            <div class="ms-auto">
+                <ul class="list-unstyled">
+                   @*  <li class="dropdown pc-h-item me-1">
+                        <select class="form-select p-r-35" id="branchSelect" disabled>
+                            <option selected value="">Shahrah-e-Faisal</option>
+                            <option value="">Korangi Crossing</option>
+                            <option value="">North Nazimabad</option>
+                        </select>
+                    </li> *@
+                    @*<li class="dropdown pc-h-item">
+                        <select class="form-select p-r-35" id="managementSelect">
+                            <option selected value="@Url.Action("Index", "Kitchen")">Kitchen Management</option>
+                            <option value="@Url.Action("Index", "Warehouse")">Warehouse Management</option>
+                        </select>
+                    </li>*@
+
+
+
+                    <li class="dropdown pc-h-item">
+                        <a id="notificationArea" class="pc-head-link head-link-secondary dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown" href="#"
+                           role="button" aria-haspopup="false" aria-expanded="false">
+                            <i class="ti ti-bell"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-notification dropdown-menu-end pc-h-dropdown">
+                            <div class="dropdown-header">
+                                <a href="#!" class="link-primary float-end text-decoration-underline">Mark as all read</a>
+                                <h5>All Notification <span class="badge bg-warning rounded-pill ms-1">01</span></h5>
+                            </div>
+                            <div class="dropdown-header px-0 text-wrap header-notification-scroll position-relative"
+                                 style="max-height: calc(100vh - 215px)">
+                                <div class="list-group list-group-flush w-100" id="AllNotifications">
+                                    <div style="padding:9px;" class="list-group-item list-group-item-action">
+                                        <div class="d-flex">
+                                            <div class="flex-shrink-0">
+                                                <div class="user-avtar bg-light-success"><i class="ti ti-building-store"></i></div>
+                                            </div>
+                                            <div class="flex-grow-1 ms-1">
+                                                <span class="float-end text-muted">3 min ago</span>
+                                                <h5>Missing Report!</h5>
+                                                <p class="text-body fs-6">EmpId-1234 (Sadiq) is missing</p>
+                                                <div class="badge rounded-pill bg-light-danger">Unread</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="padding:9px;" class="list-group-item list-group-item-action">
+                                        <div class="d-flex">
+                                            <div class="flex-shrink-0">
+                                                <div class="user-avtar bg-light-success"><i class="ti ti-building-store"></i></div>
+                                            </div>
+                                            <div class="flex-grow-1 ms-1">
+                                                <span class="float-end text-muted">3 min ago</span>
+                                                <h5>Mustering Point</h5>
+                                                <p class="text-body fs-6">EmpId-9876 (Ali) successfully reached at muster point 1</p>
+                                                <div class="badge rounded-pill bg-light-danger">Unread</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div class="text-center py-2">
+                                <a href="#!" class="link-primary">Mark as all read</a>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="dropdown pc-h-item header-user-profile">
+                        <a class="pc-head-link head-link-primary dropdown-toggle arrow-none me-0" href="@Url.Action("Logout", "Account")"
+                           role="button" aria-haspopup="false" aria-expanded="false">
+                            <span>
+                                <i class="ti ti-settings">Logout</i>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+    <!-- [ Header ] end -->
+    <!-- [ Main Content ] start -->
+
+    <div class="pc-container">
+        <div class="pc-content">
+            @RenderBody()
+
+            <div class="notification-container" id="notificationContainer"></div>
+        </div>
+    </div>
+    <!-- [ Main Content ] end -->
+    @*<footer class="pc-footer">
+            <div class="footer-wrapper container-fluid">
+                <div class="row">
+                    <div class="col-sm-6 my-1">
+                        <p class="m-0">
+                            Berry &#9829; crafted by Team <a href="https://themeforest.net/user/codedthemes"
+                                                             target="_blank">Codedthemes</a>
+                        </p>
+                    </div>
+                    <div class="col-sm-6 ms-auto my-1">
+                        <ul class="list-inline footer-link mb-0 justify-content-sm-end d-flex">
+                            <li class="list-inline-item"><a href="../index.html">Home</a></li>
+                            <li class="list-inline-item">
+                                <a href="https://codedthemes.gitbook.io/berry-bootstrap/"
+                                   target="_blank">Documentation</a>
+                            </li>
+                            <li class="list-inline-item"><a href="https://codedthemes.support-hub.io/" target="_blank">Support</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>*@
+
+    <!-- Required Js -->
+    <script src="~/content/assets/js/plugins/popper.min.js"></script>
+    <script src="~/content/assets/js/plugins/simplebar.min.js"></script>
+    <script src="~/content/assets/js/plugins/bootstrap.min.js"></script>
+    <script src="~/content/assets/js/fonts/custom-font.js"></script>
+    <script src="~/content/assets/js/pcoded.js"></script>
+    <script src="~/content/assets/js/plugins/feather.min.js"></script>
+    <script src="~/content/assets/js/pages/item-management.js"></script>
+    @* <script src="~/Scripts/jquery-3.7.0.min.js"></script> *@
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/microsoft/signalr/dist/browser/signalr.js"></script>
+    
+    <script>
+        let notificationCounter = 0;
+
+        // Main notification function with dynamic parameters
+        function showBookingNotification(userName, location,timestamp, avatarUrl = null, autoHide = true) {
+            const notificationId = 'notification_' + (++notificationCounter);
+
+            // Generate avatar if not provided
+            let avatarSrc;
+            if (avatarUrl) {
+                avatarSrc = avatarUrl;
+            } else {
+                avatarSrc = generateAvatar(userName);
+            }
+
+            // Create notification HTML
+            const notificationHtml = `
+                <div class="notification" id="${notificationId}">
+                    <div class="notification-header">
+                        <div class="avatar-container">
+                            <img src="${avatarSrc}" alt="${userName}" class="avatar">
+                            <div class="booking-icon"></div>
+                        </div>
+                        <div class="notification-content">
+                            <p class="notification-text">
+                                <span class="user-name">${userName}</span> is detected at ${location} point <span class="room-type">successfully.</span>
+                            </p>
+                            <div class="timestamp">${timestamp}</div>
+                        </div>
+                        <button class="close-btn" onclick="hideNotification('${notificationId}')">×</button>
+                    </div>
+                </div>
+            `;
+
+            // Add notification to container
+            $('#notificationContainer').prepend(notificationHtml);
+
+            // Show the notification with animation
+            setTimeout(() => {
+                $(`#${notificationId}`).addClass('show');
+            }, 100);
+
+            // Auto hide after specified time if enabled
+            if (autoHide) {
+                setTimeout(() => {
+                    hideNotification(notificationId);
+                }, 5000);
+            }
+
+            return notificationId;
+        }
+
+        function showSHEMSNotification(topic, action,status ,avatarUrl = null, autoHide = true) {
+            const notificationId = 'notification_' + (++notificationCounter);
+
+            // Generate avatar if not provided
+            let avatarSrc;
+            if (avatarUrl) {
+                avatarSrc = avatarUrl;
+            } else {
+                avatarSrc = generateAvatar(userName);
+            }
+
+            // Create notification HTML
+            const notificationHtml = `
+                <div class="notification" id="${notificationId}">
+                    <div class="notification-header">
+                        <div class="avatar-container">
+                            <img src="${avatarSrc}" alt="SHEMS" class="avatar">
+                            <div class="booking-icon"></div>
+                        </div>
+                        <div class="notification-content">
+                            <p class="notification-text">
+                                <span class="user-name">${topic}</span> is ${action} <span class="room-type">${status}.</span>
+                            </p>
+                            <div class="timestamp">Just Now</div>
+                        </div>
+                        <button class="close-btn" onclick="hideNotification('${notificationId}')">×</button>
+                    </div>
+                </div>
+            `;
+
+            // Add notification to container
+            $('#notificationContainer').prepend(notificationHtml);
+
+            // Show the notification with animation
+            setTimeout(() => {
+                $(`#${notificationId}`).addClass('show');
+            }, 100);
+
+            // Auto hide after specified time if enabled
+            if (autoHide) {
+                setTimeout(() => {
+                    hideNotification(notificationId);
+                }, 5000);
+            }
+
+            return notificationId;
+        }
+
+        // Generate a unique avatar based on username
+        function generateAvatar(name) {
+            const colors = [
+                '#e8f4fd', '#fef2e8', '#f0f9e8', '#fce8f3', '#e8f0fe',
+                '#fff2e8', '#f3e8ff', '#e8fff4', '#ffe8e8', '#e8ffff'
+            ];
+            const textColors = [
+                '#007bff', '#ff6b35', '#28a745', '#e83e8c', '#4285f4',
+                '#ff8c00', '#8b5cf6', '#10b981', '#ef4444', '#06b6d4'
+            ];
+
+            const index = name.charCodeAt(0) % colors.length;
+            const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+
+            return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='${encodeURIComponent(colors[index])}' rx='8'/%3E%3Ctext x='24' y='30' font-family='Arial' font-size='16' font-weight='600' text-anchor='middle' fill='${encodeURIComponent(textColors[index])}'%3E${initials}%3C/text%3E%3C/svg%3E`;
+        }
+
+        // Hide specific notification
+        function hideNotification(notificationId) {
+            const notification = $(`#${notificationId}`);
+            if (notification.length) {
+                notification.addClass('hide');
+
+                // Remove from DOM after animation completes
+                setTimeout(() => {
+                    notification.remove();
+                }, 400);
+            }
+        }
+
+        // Clear all notifications
+        function clearAllNotifications() {
+            $('.notification').each(function() {
+                const id = $(this).attr('id');
+                hideNotification(id);
+            });
+        }
+
+        // Show multiple notifications for demo
+        function showMultipleNotifications() {
+            const notifications = [
+                ['James Wilson', 'Houston', 'Standard Room', '5 minutes ago'],
+                ['Sarah Davis', 'New York', 'Deluxe Suite', '3 minutes ago'],
+                ['Michael Brown', 'Los Angeles', 'Presidential Suite', '2 minutes ago'],
+                ['Emma Johnson', 'Chicago', 'Family Room', '1 minute ago'],
+                ['David Lee', 'Miami', 'Ocean View Suite', 'just now']
+            ];
+
+            notifications.forEach((notification, index) => {
+                setTimeout(() => {
+                    showBookingNotification(...notification);
+                }, index * 300);
+            });
+        }
+
+       
+        function showNotification() {
+            showBookingNotification('James', 'Houston', 'Standard Room', '5 minutes ago');
+        }
+
+        // Show inal notification on page load
+        // $(document).ready(function() {
+        //     setTimeout(() => {
+        //         showBookingNotification('James', 'Houston', 'Standard Room', '5 minutes ago');
+        //     }, 1000);
+        // });
+
+        // Handle click outside to close (for container, not individual notifications)
+        $(document).click(function(e) {
+            if (!$(e.target).closest('.notification, .demo-btn').length && $(e.target).closest('.notification-container').length === 0) {
+                // Optional: could clear all notifications on outside click
+                // clearAllNotifications();
+            }
+        });
+
+        $("#notificationArea").click(function(){
+
+            $('#AllNotifications').empty();
+                $.ajax({
+                url: '/SHEMS/FetchNotifications', // 🔁 Replace with actual controller name
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) { 
+
+                    debugger;
+
+                     for (let i = 0; i < data.length; i++) {
+                         addNotification(data[i].Title,data[i].Body,data[i].NotifyTime)
+                     }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Failed to fetch chart data:', error);
+                }
+            });
+
+        });
+
+        function addNotification(title, body, timestamp) {
+
+
+            debugger;
+            var t = timeAgo(timestamp);
+
+            $('#AllNotifications').append(`
+                <div style="padding:9px;" class="list-group-item list-group-item-action">
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <div class="user-avtar bg-light-success"><i class="ti ti-building-store"></i></div>
+                        </div>
+                        <div class="flex-grow-1 ms-1">
+                            <span class="float-end text-muted">${t}</span>
+                            <h5>${title}</h5>
+                            <p class="text-body fs-6">${body}</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function timeAgo(inputDate) {
+            const now = new Date();
+            const inputDateObj = new Date(inputDate);  // Ensure this parses the ISO string correctly
+            const diffInSeconds = Math.floor((now - inputDateObj) / 1000);
+            const diffInMinutes = Math.floor(diffInSeconds / 60);
+            const diffInHours = Math.floor(diffInMinutes / 60);
+            const diffInDays = Math.floor(diffInHours / 24);
+
+            // If time difference is less than 60 seconds
+            if (diffInSeconds < 60) {
+                return diffInSeconds === 1 ? '1s ago' : diffInSeconds + 's ago';
+            }
+            // If time difference is less than 60 minutes
+            else if (diffInMinutes < 60) {
+                return diffInMinutes === 1 ? '1min ago' : diffInMinutes + 'min ago';
+            }
+            // If time difference is less than 24 hours
+            else if (diffInHours < 24) {
+                return diffInHours === 1 ? '1hr ago' : diffInHours + 'hrs ago';
+            }
+            // If time difference is exactly 1 day
+            else if (diffInDays === 1) {
+                return 'Yesterday';
+            }
+            // If time difference is within today
+            else if (diffInDays === 0) {
+                return 'Today';
+            }
+            // If time difference is more than 2 days, return the exact date
+            else {
+                return inputDateObj.toLocaleDateString('en-US');  // You can change the locale for different formats
+            }
+        }
+    </script>
+
+    <script>
+        $(() => {
+
+            var connection = new signalR.HubConnectionBuilder().withAutomaticReconnect().withUrl("/faceTerminalHub").build();
+            function s() {
+                var e = "12";
+                connection.invoke("SaveUserConnection", e).catch(function (e) {
+                    return console.error(e.toString());
+                });
+            }
+
+            function startProtocolBtn()
+            {
+                if (!isProtocolRunning)
+                {
+                    isProtocolRunning = true;
+                    startTimer();
+                    //resetDashboard();
+                    const btn = document.getElementById('startProtocolBtn');
+                    btn.style.display = ''
+                    btn.innerHTML = '<i class="fas fa-stop"></i> STOP PROTOCOL';
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-danger');
+                }
+            }
+
+            function userExitTable(user){
+
+                 const userId = user.userID; // adjust based on your actual data structure
+                    const row = $(`#availableUsersTable tr[data-user-id="${userId}"]`);
+
+                    if (row.length) {
+                        // Clone the row for the selected users table
+                        const clonedRow = row.clone();
+
+                        // Add the cloned row to the selected users table
+                        $("#selectedUsersTable tbody").append(clonedRow);
+
+                        // Remove the original row from the available users table
+                        row.remove();
+
+                        InsideOutsideTrack();
+                    }
+            }
+
+
+            function userEnterTable(user){
+
+                debugger;
+
+                 const userId = user.userID; // adjust based on your actual data structure
+                    const row = $(`#selectedUsersTable tr[data-user-id="${userId}"]`);
+                    if (row.length) {
+                        // Clone the row for the selected users table
+                        const clonedRow = row.clone();
+
+                        // Add the cloned row to the selected users table
+                        $("#availableUsersTable tbody").append(clonedRow);
+
+                        // Remove the original row from the available users table
+                        row.remove();
+                    }
+                    else
+                    {
+
+                        addUserToTable(user);
+                    }
+
+
+                    InsideOutsideTrack();
+            }
+
+            function addUserToTable(user) {
+                // Check if a row with the same userID already exists
+                    var exists = $('#availableUsersTable tbody tr').filter(function () {
+                        return $(this).data('user-id') == user.userID;
+                    }).length > 0;
+
+                    if (!exists) {
+                        var newRow = `
+                            <tr data-user-id="${user.userID}">
+                                <td><img src="${user.userImage}" class="user-photo" alt=""></td>
+                                <td><span class="id-card">${user.e_IdCard}</span></td>
+                                <td>${user.e_Name}</td>
+                                <td><span class="badge bg-success">Verified</span></td>
+                            </tr>
+                        `;
+                        $('#availableUsersTable tbody').append(newRow);
+                    } 
+                    else {
+                        console.log("User already exists in the table with userID:", user.userID);
+                    }
+            }
+          
+
+
+            function InsideOutsideTrack()
+            {
+                debugger;
+
+                var insidePlantCount = $('#availableUsersTable tbody tr').length;
+                var outsidePlantCount = $('#selectedUsersTable tbody tr').length;
+
+                // Calculate total
+                var totalCount = insidePlantCount + outsidePlantCount;
+                $('#totalMissing').text(insidePlantCount);          // InsidePlantCount
+                $('#totalOutsidePlant').text(outsidePlantCount);    // OutsidePlantCount
+            }
+
+            function AreaAlert()
+            {
+                debugger;
+                const mapModal = document.getElementById('interactiveMapModal');
+                const modalInstance = new bootstrap.Modal(mapModal);
+                modalInstance.show();
+                areaStatus();
+            }
+
+            function fireLevel(response)
+            {   
+                debugger;
+                drawGauge(1, response.flameIntensity);
+            }
+
+            function smokeLevel(response)
+            {
+                debugger;
+                drawGauge(2, response.smokeLevel);
+            }
+
+            function PieChartRatio(data)
+            {
+
+                debugger;
+
+                // const updatedData = [
+                //     [response.assembly1.employees, response.assembly1.others],
+                //     [response.assembly2.employees, response.assembly2.others],
+                //     [response.assembly3.employees, response.assembly3.others]
+                // ];
+
+                // // Update DOM counts
+                // document.getElementById('assembly1Count').textContent = response.assembly1.employees;
+                // document.getElementById('assembly2Count').textContent = response.assembly2.employees;
+                // document.getElementById('assembly3Count').textContent = response.assembly3.employees;
+
+                // // Update pie chart data
+                // for (let i = 0; i < assemblyCharts.length; i++) {
+                //     assemblyCharts[i].data.datasets[0].data = updatedData[i];
+                //     assemblyCharts[i].update();
+                // }
+
+                const allData = [
+                     [data.assembly1.employees, data.assembly1.others],
+                     [data.assembly2.employees, data.assembly2.others],
+                     [data.assembly3.employees, data.assembly3.others]
+                 ];
+
+                 const updatedData = allData.map(entry => {
+                     const sum = entry[0] + entry[1];
+                     return sum === 0 ? [1, 0] : entry; // 👈 Fix: use placeholder if both values are 0
+                 });
+
+
+                 var a1 = data.assembly1.employees + ":" + data.assembly1.others
+                 var a2 = data.assembly2.employees + ":" + data.assembly2.others
+                 var a3 = data.assembly3.employees + ":" + data.assembly3.others
+
+                 // Update DOM counts
+                 $('#assembly1Count').text(a1);
+                 $('#assembly2Count').text(a2);
+                 $('#assembly3Count').text(a3);
+
+                 // Update DOM counts
+                 // $('#assembly1Count').text(data.assembly1.employees);
+                 // $('#assembly2Count').text(data.assembly2.employees);
+                 // $('#assembly3Count').text(data.assembly3.employees);
+
+                 // Update chart data
+                 for (let i = 0; i < assemblyCharts.length; i++) {
+                     assemblyCharts[i].data.datasets[0].data = updatedData[i];
+                     assemblyCharts[i].update();
+                 }
+
+            }
+
+            
+
+            connection.start()
+                .then(function () {
+                    console.log("connected to hub");
+                })
+                .catch(function (e) {
+                    return console.error(e.toString());
+                }),
+                connection.on("OnConnected", function () {
+                    s();
+                }),
+                connection.on("NotifyMe", function (user) {
+                    showBookingNotification(user.e_Name,user.buildingAreaPoint,user.timestamp,user.avatarUrl);
+                }),
+                connection.on("FireBreakOutTest", function (breakOut) {
+
+                    debugger;
+                    AreaAlert();
+                    startProtocolBtn();
+                }),
+                connection.on("UserExit", function (userId) {
+                    debugger;
+                    userExitTable(userId);
+                }),
+                connection.on("RecordPersonEntrance", function (userData) {
+                    debugger;
+                     userEnterTable(userData);
+                    //addUserToTable(userData);
+                }),
+                connection.on("FireLevel", function (response) {
+                    debugger;
+                    fireLevel(response);
+                }),
+                connection.on("SmokeLevel", function (response) {
+                    debugger;
+                    smokeLevel(response);
+                }),
+                connection.on("PieChartRatio", function (response) {
+
+                    debugger;
+                    PieChartRatio(response);
+                }),
+                connection.on("ReceiveNewUsers", function (e) {
+                    var tbody = $(".employee-table tbody");
+                     $.each(e, function (index, item) {
+                        var modeLabel = '';
+                        if (item.mode === "F") {
+                            modeLabel = '<span class="mode-badge facial">Facial Recognition</span>';
+                        } else if (item.mode === "FR") {
+                            modeLabel = '<span class="mode-badge both">RFID + Facial</span>';
+                        } else if (item.mode === "R") {
+                            modeLabel = '<span class="mode-badge rfid">RFID Card</span>';
+                        }
+
+                        var row = `
+                            <tr>
+                                <td><img src="${item.userImage}" class="table-avatar" alt="${item.employeeName}"></td>
+                                <td>${item.employeeCode}</td>
+                                <td style="font-weight: 500;">${item.employeeName}</td>
+                                <td>${item.logType}</td>
+                                <td>${modeLabel}</td>
+                                <td>
+                                    <a href="/Home/DetailUser/${item.employeeCode}" class="action-btn view" title="View Details">
+                                        <span class="fas fa-eye"></span>
+                                    </a>
+                                    <a href="/Home/EditUser/${item.employeeCode}" class="action-btn edit" title="Edit Employee">
+                                        <span class="fas fa-pencil-alt"></span>
+                                    </a>
+                                    <a href="/Home/DeleteUser/${item.employeeCode}" class="action-btn delete" title="Delete Employee">
+                                        <span class="fas fa-trash-alt"></span>
+                                    </a>
+                                </td>
+                            </tr>`;
+
+                        tbody.append(row);
+                    });
+
+                    debugger;
+
+                    
+                });
+        });
+    </script>
+
+</body>
+<!-- [Body] end -->
+</html>

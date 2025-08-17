@@ -1,0 +1,75 @@
+﻿
+@{
+    ViewBag.Title = "Employee Detection";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Adding dummy data if Model is null
+
+}
+
+<!-- Include Font Awesome directly in the view -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="text-shems"><b>Employee Detection</b></h2>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="input-group input-group-sm mb-3">
+                    @*<select class="form-select" id="inputGroupSelectStart">
+                        <option selected>Choose Action</option>
+                        <option value="1">Create Requisition</option>
+                        <option value="2">Create Consume</option>
+                        <option value="3">Create Wastage</option>
+                    </select>
+                    <button class="btn btn-secondary" type="button">S</button>*@
+                </div>
+            </div>
+            <div class="col-md-3 ms-auto">
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" class="form-control" id="floatingInput" placeholder="Search">
+                    <button class="btn btn-secondary" type="button"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                @* <h1 class="dashboard-title">Employee Directory</h1> *@
+
+            </div>
+
+            <div class="view-toggle">
+                <a href="@Url.Action("CreateUser", "SHEMS")" class="btn-shems">
+                    <span class="fas fa-plus"></span> Add New Employee
+                </a>
+                @* <button class="toggle-btn active" id="cardViewBtn" onclick="toggleView('card')">
+                    <span class="fas fa-th"></span> Card View
+                </button> *@
+                @* <button class="toggle-btn" id="tableViewBtn" onclick="toggleView('table')">
+                    <span class="fas fa-list"></span> Table View
+                </button> *@
+            </div>
+
+            <div class="table-responsive table-view" id="tableView" style="display: block;">
+                <table class="employee-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>ID Card</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Authentication</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+

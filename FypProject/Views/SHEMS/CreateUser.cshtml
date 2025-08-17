@@ -1,0 +1,256 @@
+﻿@model FypProject.Models.UserEntity
+@{
+    ViewBag.Title = "Create Employee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="employee-form-container">
+    <div class="form-header">
+        <h2 class="text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            User Registration
+        </h2>
+    </div>
+
+    @using (Html.BeginForm("CreateUser", "SHEMS", FormMethod.Post, new { @id = "UserSetp", enctype = "multipart/form-data" }))
+    {
+        <div class="form-content">
+            <!-- Image Section (Left) -->
+            <div class="image-section">
+                <div class="image-upload-container">
+                    <div class="image-preview-wrapper" id="imageContainer">
+                        <img id="imagePreview" class="image-preview" alt="Employee Photo" />
+                        <div class="image-placeholder" id="imagePlaceholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <p>Click to upload photo</p>
+                        </div>
+                        <div class="upload-overlay">Select user photo</div>
+                    </div>
+                </div>
+                <!-- Hidden file input -->
+                <input type="file" name="postedImg" id="postedImg" style="display: none;" accept="image/*" />
+
+
+            </div>
+
+            <!-- Form Fields Section (Right) -->
+            <div class="fields-section">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.E_IdCard, "User Code")
+                    <div class="has-icon">
+                        <span class="field-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <circle cx="12" cy="11" r="3"></circle>
+                                <path d="M17 18.5c-1.4-1-3.1-1.5-5-1.5s-3.6.5-5 1.5"></path>
+                            </svg>
+                        </span>
+                        @Html.TextBoxFor(model => model.E_IdCard, new { @class = "form-control", placeholder = "Enter employee ID", style = "padding-left: 40px;" })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.E_IdCard, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.E_Name, "Full Name")
+                    <div class="has-icon">
+                        <span class="field-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        @Html.TextBoxFor(model => model.E_Name, new { @class = "form-control", placeholder = "Enter full name", style = "padding-left: 40px;" })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.E_Name, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.PersonType, "Category")
+                    <div class="has-icon">
+                        <span class="field-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </span>
+                        @Html.DropDownListFor(model => model.PersonType,
+                            new SelectList(new[] { "Regular", "Contract", "Intern", "Part-time", "Consultant" }),
+                            "-- Select Employment Type --",
+                            new { @class = "form-control", style = "padding-left: 40px;" })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.PersonType, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Authentication Method</label>
+                    <div class="auth-methods">
+                        <label class="auth-method-card" id="rfidCard">
+                            @Html.RadioButtonFor(model => model.Mode, "R", new { @class = "form-control", @name = "Mode" })
+                            <div class="auth-method-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8"></path>
+                                    <rect x="16" y="2" width="6" height="6" rx="1"></rect>
+                                </svg>
+                            </div>
+                            <div class="auth-method-title">RFID Card</div>
+                            <div class="auth-method-desc">Access using RFID card only</div>
+                            <div class="auth-method-check"></div>
+                        </label>
+
+                        <label class="auth-method-card" id="facialCard">
+                            @* <input type="radio" name="Mode" value="F" /> *@
+                            @Html.RadioButtonFor(model => model.Mode, "F", new { @class = "form-control", @name = "Mode" })
+                            <div class="auth-method-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="auth-method-title">Facial Recognition</div>
+                            <div class="auth-method-desc">Access using facial recognition only</div>
+                            <div class="auth-method-check"></div>
+                        </label>
+
+                        <label class="auth-method-card" id="bothCard">
+                            @Html.RadioButtonFor(model => model.Mode, "FR", new { @class = "form-control", @name = "Mode" })
+                            @* <input type="radio" name="Mode" value="FR" /> *@
+                            <div class="auth-method-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                </svg>
+                            </div>
+                            <div class="auth-method-title">RFID + Facial</div>
+                            <div class="auth-method-desc">Enhanced security with dual authentication</div>
+                            <div class="auth-method-check"></div>
+                        </label>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Mode, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-footer">
+            <a href="@Url.Action("UserList", "SHEMS")" class="btn btn-shems">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to List
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Create Employee
+            </button>
+        </div>
+    }
+</div>
+
+
+    <script>
+        $(document).ready(function () {
+            // Trigger file input when clicking on image container
+            $('#imageContainer').click(function () {
+            $('#postedImg').click();
+            });
+
+            // Image preview functionality
+                $('#postedImg').change(function () {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        $('#imagePreview').attr('src', e.target.result);
+                        $('#imagePreview').show();
+                        $('#imagePlaceholder').hide();
+                        $('.upload-overlay').text('Change photo');
+                    }
+
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Authentication method selection
+            $('.auth-method-card').click(function () {
+                $('.auth-method-card').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input[type="radio"]').prop('checked', true);
+            });
+
+            // Pre-select if there's a value
+            const currentMode = $('input[name="Mode"]:checked').val();
+            if (currentMode) {
+                $(`input[value="${currentMode}"]`).closest('.auth-method-card').addClass('selected');
+            }
+
+            // Form validation
+            $('#UserSetp').submit(function (e) {
+                const selectedMode = $('input[name="Mode"]:checked').val();
+                const imageInput = $('#postedImg')[0];
+
+                if ((selectedMode === 'Facial' || selectedMode === 'Both') && (!imageInput.files || imageInput.files.length === 0)) {
+                    e.preventDefault();
+
+                    // Create a more elegant error notification
+                    const notification = $('<div class="notification"></div>')
+                        .html(`
+                                <div class="notification-header">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                    Photo Required
+                                </div>
+                                <div class="notification-body">
+                                    A photo is required for facial recognition authentication. Please upload an employee photo.
+                                </div>
+                                <div class="notification-progress">
+                                    <div class="notification-progress-bar"></div>
+                                </div>
+                            `)
+                        .appendTo('body')
+                        .addClass('show');
+
+                    setTimeout(function () {
+                        notification.removeClass('show');
+                        setTimeout(function () {
+                            notification.remove();
+                        }, 300);
+                    }, 4000);
+
+                    // Highlight the image upload area
+                    $('.image-preview-wrapper').css({
+                        'border': '2px solid #e63946',
+                        'box-shadow': '0 0 0 3px rgba(230, 57, 70, 0.3)'
+                    });
+
+                    setTimeout(function () {
+                        $('.image-preview-wrapper').css({
+                            'border': '2px dashed rgba(255, 183, 0, 0.3)',
+                            'box-shadow': '0 10px 20px rgba(0, 0, 0, 0.08)'
+                        });
+                    }, 2000);
+
+                    return false;
+                }
+
+                return true;
+            });
+        });
+    </script>
+

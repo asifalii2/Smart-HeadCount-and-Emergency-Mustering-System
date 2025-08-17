@@ -1,0 +1,1698 @@
+﻿@model FypProject.Models.SummaryDTO
+
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //Layout = null;
+
+    var TotaloutsidePlantList = Model.detailsDTO.Where(x => x.exitTime != DateTime.MinValue).ToList();
+    var countTotalOutside = TotaloutsidePlantList.Count();
+    var TotalinsidePlantList = Model.detailsDTO.Where(x => x.exitTime == DateTime.MinValue).ToList();
+    var countTotalinside = TotalinsidePlantList.Count();
+}
+
+@* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> *@
+<script src="~/content/assets/js/plugins/chart.js"></script>
+<link href="~/Content/Select2/select2.min.css" rel="stylesheet" />
+<link href="~/Content/CustomerAssets/css/select2CSS.css" rel="stylesheet" />
+@* <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> *@
+<link rel="stylesheet" href="~/content/assets/fonts/fontawesome.css" rel="stylesheet" />
+
+<!-- Added custom styles
+for the enhancements -->
+<style>
+    /* Gradient styles for user cards */
+    .user-card {
+    border-radius: 15px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    border: none;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+    }
+
+    .user-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+    }
+
+    .user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .user-card-header {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+    border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+    padding: 15px;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    }
+
+    .user-card h5 {
+    font-weight: 600;
+    color: #333;
+    position: relative;
+    display: inline-block;
+    }
+
+    .user-card h5::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+    border-radius: 3px;
+    }
+
+    /* Cute eye button styles */
+    .cute-eye-btn {
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(255, 152, 0, 0.4);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    }
+
+    .cute-eye-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient( 90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100% );
+    transition: all 0.6s ease;
+    }
+
+    .cute-eye-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 8px -2px rgba(255, 152, 0, 0.5);
+    }
+
+    .cute-eye-btn:hover::before {
+    left: 100%;
+    }
+
+    .cute-eye-btn:hover i {
+    animation: blink 1s ease;
+    }
+
+    @@keyframes blink {
+    0% {
+    transform: scale(1);
+    }
+
+    50% {
+    transform: scale(0.8);
+    }
+
+    100% {
+    transform: scale(1);
+    }
+    }
+
+    /* Search input and button styles */
+    .fancy-search-input {
+    border-radius: 20px 0 0 20px;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    padding: 8px 15px;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .fancy-search-input:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.25);
+    }
+
+    .fancy-search-btn {
+    border-radius: 0 20px 20px 0;
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    border: none;
+    color: white;
+    padding: 8px 15px;
+    transition: all 0.3s ease;
+    }
+
+    .fancy-search-btn:hover {
+    background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+    transform: translateX(2px);
+    }
+
+    /* Table styles */
+    .fancy-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    }
+
+    .fancy-table thead th {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+    color: #333;
+    font-weight: 600;
+    padding: 12px;
+    border-bottom: 2px solid rgba(255, 193, 7, 0.3);
+    }
+
+    .fancy-table tbody tr {
+    transition: all 0.2s ease;
+    }
+
+    .fancy-table tbody tr:hover {
+    background-color: rgba(255, 193, 7, 0.05);
+    }
+
+    .fancy-table tbody td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    vertical-align: middle;
+    }
+
+    /* Badge styles */
+    .fancy-badge-success {
+    background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    }
+
+    .fancy-badge-danger {
+    background: linear-gradient(135deg, #f44336 0%, #e53935 100%);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    }
+
+    /* User photo styles */
+    .user-photo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffc107;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Action buttons container */
+    .action-buttons {
+    display: flex;
+    gap: 5px;
+    }
+
+    /* ID Card style */
+    .id-card {
+    font-family: monospace;
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    font-size: 0.85rem;
+    }
+
+    /* New styles for the stats panel with orange gradient */
+    .stats-panel {
+    /*        background: linear-gradient(135deg, rgba(255, 165, 0, 0.05) 0%, rgba(255, 215, 0, 0.1) 100%);*/
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px -5px rgba(255, 165, 0, 0.5);
+    color: white;
+    overflow: hidden;
+    margin-bottom: 20px;
+    }
+    /*    .terminal-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+    }
+
+
+
+    .terminal-header h1::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+    border-radius: 3px;
+    }*/
+
+    .stats-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    }
+
+    .stat-item {
+    flex: 1;
+    min-width: 150px;
+    padding: 20px 15px;
+    text-align: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative;
+    }
+
+    .stat-item:last-child {
+    border-right: none;
+    }
+
+    .stat-icon {
+    margin-bottom: 5px;
+    font-size: 1.2rem;
+    }
+
+    .stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 5px 0;
+    line-height: 1;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 5px;
+    }
+
+    .stat-change {
+    display: inline-block;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 5px;
+    }
+
+    .stat-increase {
+    background-color: rgba(0, 255, 0, 0.2);
+    border: 1px solid rgba(0, 255, 0, 0.3);
+    }
+
+    .stat-decrease {
+    background-color: rgba(255, 0, 0, 0.2);
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    }
+
+    @@media (max-width: 768px) {
+    .stat-item {
+    min-width: 50%;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-item:last-child {
+    border-bottom: none;
+    }
+    }
+
+    /* Styles for the terminal card */
+    .terminal-card {
+    background-color: transparent;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    padding: 20px;
+    }
+
+    .terminal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    }
+
+    .terminal-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+    text-align: center;
+    }
+
+    .start-protocol-btn {
+    background-color: #00c853;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    }
+
+    .start-protocol-btn:hover {
+    background-color: #00b34a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-icons {
+    display: flex;
+    gap: 15px;
+    }
+
+    .settings-icons i {
+    font-size: 20px;
+    color: #555;
+    cursor: pointer;
+    }
+
+    .terminal-stats {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    }
+
+    .terminal-stat {
+    flex: 1;
+    }
+
+    .terminal-stat h5 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 10px;
+    }
+
+    .terminal-stat p {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0;
+    }
+
+    .text-green {
+    color: #00c853;
+    }
+
+    .text-red {
+    color: #f44336;
+    }
+
+    /* Assembly card styles with orange gradient */
+    .assembly-card {
+    border-radius: 15px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    border: none;
+    overflow: hidden;
+    position: relative;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(255, 165, 0, 0.05) 0%, rgba(255, 215, 0, 0.1) 100%);
+    transition: all 0.3s ease;
+    }
+
+    .assembly-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+    }
+
+    .assembly-card h5 {
+    font-weight: 600;
+    color: #333;
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+    }
+
+    .assembly-card h5::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+    border-radius: 3px;
+    }
+
+    .assembly-count {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #f44336;
+    margin-bottom: 15px;
+    }
+</style>
+@*//justgage*@
+<style>
+    .terminal-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    background-color: #f9f9f9;
+    flex-wrap: wrap;
+    }
+
+    .justgage-card {
+    flex: 1;
+    min-width: 250px;
+    max-width: 350px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s;
+    }
+
+    .justgage-card:hover {
+    transform: translateY(-5px);
+    }
+
+    .justgage-card h5 {
+    margin-bottom: 10px;
+    font-size: 18px;
+    color: #333;
+    }
+
+    .justgage-card canvas {
+    margin: 10px 0;
+    }
+
+    .percentage {
+    font-weight: bold;
+    font-size: 20px;
+    color: #555;
+    }
+
+    .gauge_cute-btn, .start-protocol-btn {
+    margin-top: 15px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .gauge_cute-btn {
+    background-color: #fbc02d;
+    color: #fff;
+    }
+
+    .gauge_cute-btn:hover {
+    background-color: #f9a825;
+    }
+
+    .start-protocol-btn {
+    background-color: #28a745;
+    color: white;
+    }
+
+    .start-protocol-btn:hover {
+    background-color: #218838;
+    }
+
+    .terminal-stat {
+    text-align: center;
+    margin: 10px 0;
+    }
+
+    .text-green {
+    color: green;
+    }
+
+    .text-red {
+    color: red;
+    }
+
+    #timer {
+    font-weight: bold;
+    font-size: 24px;
+    color: #000;
+    }
+
+    .justgage-card {
+    flex: 1;
+    min-width: 250px;
+    max-width: 350px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px 20px 30px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+    }
+
+    .justgage-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 8px;
+    width: 100%;
+    background: linear-gradient(to right, #ffc107, #ff9800);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    }
+
+    .justgage-card:hover {
+    transform: translateY(-5px);
+    }
+
+    .justgage-card h5 {
+    margin-bottom: 10px;
+    font-size: 18px;
+    color: #333;
+    position: relative;
+    }
+
+    .justgage-card h5::after {
+    content: "";
+    display: block;
+    height: 4px;
+    width: 40px;
+    background-color: #ff9800;
+    margin: 4px auto 0;
+    border-radius: 2px;
+    }
+</style>
+<style>
+
+    /* Map Styles */
+    .map-container {
+    position: relative;
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    padding: 15px;
+    background-color: #fff9e6;
+    overflow: hidden;
+    max-width: 100%;
+    margin: 0 auto;
+    height: 50vh; /* Taller for vertical layout */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(255, 165, 0, 0.2);
+    }
+
+    .interactive-area {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    stroke-width: 1.5;
+    }
+
+    .interactive-area.active {
+    fill: rgba(255, 0, 0, 0.3) !important;
+    stroke: #FF0000 !important;
+    stroke-width: 2 !important;
+    }
+
+    /* Cute button styles - now in a single line, smaller and cuter */
+    .area-select-btn {
+    transition: all 0.3s ease;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    margin: 0 5px;
+    box-shadow: 0 2px 4px rgba(255, 165, 0, 0.2);
+    border-color: #FFD700;
+    color: #FF8C00;
+    background-color: #fff9e6;
+    }
+
+    .area-select-btn:hover {
+    background-color: #FFD700;
+    color: white;
+    transform: translateY(-2px);
+    border-color: #FFA500;
+    }
+
+    .area-select-btn.active {
+    background-color: #FF0000 !important;
+    color: white;
+    transform: scale(1.05);
+    border-color: #FF0000;
+    }
+
+    /* Ensure buttons are in a single line */
+    .btn-group-sm {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    flex-wrap: nowrap; /* Prevent wrapping to new line */
+    width: 100%;
+    }
+
+    /* Make the modal more vertical */
+    .modal-dialog {
+    max-width: 500px;
+    margin: 1.75rem auto;
+    }
+
+    .modal-content {
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    }
+
+    .modal-header {
+    background: linear-gradient(90deg, #FFA500 0%, #FFD700 100%);
+    color: white;
+    border-bottom: none;
+    padding: 15px 20px;
+    border-radius: 20px 20px 0 0 !important;
+    }
+
+    .modal-body {
+    padding: 20px;
+    background-color: #fff9e6;
+    }
+
+    .modal-footer {
+    border-top: none;
+    background-color: #fff9e6;
+    padding: 10px 20px 15px;
+    border-radius: 0 0 20px 20px;
+    }
+
+    /* SVG map sizing */
+    .map-svg {
+    height: 95%;
+    width: 95%;
+    max-height: 45vh;
+    }
+
+    /* Area labels - even smaller and better positioned to fit inside areas */
+    .area-label {
+    font-size: 6px;
+    font-weight: bold;
+    fill: #000000; /* Changed from #FF8C00 to black */
+    pointer-events: none;
+    }
+
+    /* Close button styling */
+    .btn-close {
+    background-color: white;
+    opacity: 0.8;
+    border-radius: 50%;
+    padding: 8px;
+    }
+
+    .btn-close:hover {
+    opacity: 1;
+    transform: rotate(90deg);
+    transition: all 0.3s ease;
+    }
+
+    /* Footer button styling */
+    .btn-secondary {
+    /*        background: transparent;*/
+    background-color: none !important;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-weight: 500;
+    /*                    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);*/
+    }
+
+    .btn-secondary:hover {
+    transform: translateY(-2px);
+    /*                        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);*/
+    /*            background: transparent;*/
+    background-color: none !important;
+    }
+
+    /* Tooltip styling */
+    #areaTooltip {
+    background: linear-gradient(90deg, #FFA500 0%, #FFD700 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 500;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+    .map-container {
+    height: 45vh;
+    }
+
+    .map-svg {
+    max-height: 40vh;
+    }
+
+    .modal-dialog {
+    max-width: 95%;
+    margin: 1rem auto;
+    }
+
+    .area-select-btn {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+    }
+    }
+
+    .no-bg {
+    background-color: transparent !important;
+    border: none !important;
+    }
+</style>
+
+<!-- New Stats
+Panel
+\
+with orange gradient -->
+
+
+
+
+<div class="terminal-card stats-panel">
+    <div class="terminal-header stats-container" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px;">
+        <div></div> <!-- Placeholder for left alignment -->
+        <h1 class="terminal-title" style="margin: 0; text-align: center;">Karachi Institute of Economic and Technology Emergency Portal</h1>
+        <!-- Button with Map Icon -->
+        <div class="d-flex align-items-center gap-8">
+            <!-- Map Button -->
+            <button id="openMapModalBtn" class="btn btn-secondary no-bg">
+                <i class="fas fa-map-marker-alt" style="color: #555"></i>
+            </button>
+
+            <!-- Settings Icons -->
+            <div class="settings-icons d-flex gap-3">
+                <i class="fas fa-file-alt" data-bs-toggle="modal" data-bs-target="#exampleModal"></i>
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    <div class="terminal-stats" style="background-color:transparent">
+        <!-- Fire Detection Card -->
+        <div class="justgage-card">
+            <h5>Fire Detection</h5>
+            <canvas id="gaugeCanvas1" width="180" height="100"></canvas>
+            <div class="percentage" id="percentage1">28%</div>
+            <button onclick="refreshGauge(1)" class="gauge_cute-btn">↻</button>
+        </div>
+
+        <!-- Center Stats Card -->
+        <div class="justgage-card">
+            <h5>Total Outside Plant</h5>
+            <p id="totalOutsidePlant" class="text-green">@countTotalOutside</p>
+
+            <h5>Timer</h5>
+            <p id="timer">00:00:00</p>
+
+            <h5>Total Inside Plant</h5>
+            <p id="totalMissing" class="text-red">@countTotalinside</p>
+
+            <button id="startProtocolBtn" class="start-protocol-btn" style="display:none;">
+                <i class="fas fa-play"></i> START PROTOCOL
+            </button>
+        </div>
+
+        <!-- Smoke Detection Card -->
+        <div class="justgage-card">
+            <h5>Smoke Detection</h5>
+            <canvas id="gaugeCanvas2" width="180" height="100"></canvas>
+            <div class="percentage" id="percentage2">29%</div>
+            <button onclick="refreshGauge(2)" class="gauge_cute-btn">↻</button>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row text-center">
+    <!--<!-- Assembly 1 -->
+    <div class="col-md-4">
+        <div class="assembly-card" style="background:white">
+            @* <h5>Assembly 1</h5> *@
+            <h5>Inside Ratio</h5>
+            <div id="assembly1Count" class="assembly-count">0</div>
+            <canvas id="assembly1PieChart" width="255" height="255" style="color: #FED2E2"></canvas>
+        </div>
+    </div>
+    <!-- Assembly 2 -->
+    <div class="col-md-4">
+        <div class="assembly-card" style="background:white">
+            <h5>Assembly 2</h5>
+            <div id="assembly2Count" class="assembly-count">0</div>
+            <canvas id="assembly2PieChart" width="255" height="255"></canvas>
+        </div>
+    </div>
+    <!-- Assembly 3 -->
+    <div class="col-md-4">
+        <div class="assembly-card" style="background:white">
+            @* <h5>Assembly 3</h5> *@
+            <h5>Outside Ratio</h5>
+            <div id="assembly3Count" class="assembly-count">0</div>
+            <canvas id="assembly3PieChart" width="255" height="255"></canvas>
+        </div>
+    </div>
+
+</div>
+<!-- User Data Cards Section -->
+<div class="Datacard row mt-4">
+    <!-- Available Users Card -->
+    <div class="col-md-6">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Available Users</h5>
+                <div class="input-group">
+                    <input type="text" id="availableSearchInput" class="form-control" placeholder="Search users...">
+                    <button class="btn btn-outline-secondary" type="button" id="availableSearchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped" id="availableUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>ID Card</th>
+                            <th>Name</th>
+                            <th>Authentication</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @foreach(var item in TotalinsidePlantList)
+                        {
+                            <tr data-user-id="@item.userID">
+                                <td><img src="@item.UserImage" class="user-photo" alt=""></td>
+                                <td><span class="id-card">@item.E_IdCard</span></td>
+                                <td>@item.E_Name</td>
+                                <td><span class="badge bg-success">Verified</span></td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selected Users Card -->
+    <div class="col-md-6">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Selected Users</h5>
+                <div class="input-group">
+                    <input type="text" id="selectedSearchInput" class="form-control" placeholder="Search selected...">
+                    <button class="btn btn-outline-secondary" type="button" id="selectedSearchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped" id="selectedUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>ID Card</th>
+                            <th>Name</th>
+                            @* <th>Type</th> *@
+                            <th>Authentication</th>
+                            @* <th>Actions</th> *@
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in TotaloutsidePlantList)
+                        {
+                            <tr data-user-id="@item.userID">
+                                <td><img src="@item.UserImage" class="user-photo" alt=""></td>
+                                <td><span class="id-card">@item.E_IdCard</span></td>
+                                <td>@item.E_Name</td>
+                                @* <td>@item.PersonType</td> *@
+                                <td><span class="badge bg-success">Verified</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Interactive Map Modal - Now more vertical and fancy -->
+<div class="modal fade" id="interactiveMapModal" tabindex="-1" aria-labelledby="interactiveMapModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="interactiveMapModalLabel">Interactive Area Map</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="map-container">
+                    <div id="areaTooltip" style="position: absolute; display: none; z-index: 1000;"></div>
+                    <!-- Modified SVG with adjusted viewBox to zoom in more on the areas -->
+                    <svg class="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 130 140 130" preserveAspectRatio="xMidYMid meet">
+                        <!-- Area One - Scaled up by 1.2x -->
+                        <g transform="scale(1.2) translate(-15, -30)">
+                            <path id="Area1-3" class="interactive-area"
+                                  d="M37.28,156.11C35.86,157.34,33.44,157.29000000000002,33.29,159.60000000000002C31.98,157.36,25.29,159.33,27.06,161.46000000000004C26.23,161.75000000000003,23.45,161.37000000000003,22.34,162.54000000000005C23.61,159.39000000000004,19.5,159.78000000000006,17.6,161.22000000000006C16.080000000000002,161.52000000000007,18.1,162.73000000000005,15.930000000000001,162.48000000000005C14.500000000000002,163.94000000000005,10.150000000000002,161.26000000000005,10.930000000000001,164.18000000000004C12.940000000000001,166.46000000000004,6.490000000000001,163.01000000000005,8.740000000000002,166.39000000000004C10.790000000000003,168.74000000000004,6.830000000000002,165.18000000000004,5.540000000000002,166.56000000000003C3.100000000000002,167.02000000000004,-0.35999999999999854,169.84000000000003,1.2700000000000022,172.76000000000002C2.5800000000000023,173.79000000000002,-1.179999999999998,175.55,0.3800000000000022,177.44000000000003C2.230000000000002,178.98000000000002,-1.159999999999998,182.10000000000002,2.230000000000002,182.43000000000004C4.520000000000002,183.13000000000002,4.720000000000002,179.45000000000005,7.100000000000002,181.47000000000003C10.180000000000003,182.21000000000004,12.990000000000002,179.40000000000003,15.990000000000002,178.73000000000002C17.92,178.39000000000001,21.660000000000004,176.69000000000003,22.330000000000002,176.88000000000002C20.330000000000002,178.66000000000003,16.5,178.77,15.920000000000002,181.81000000000003C15.230000000000002,183.73000000000002,18.03,181.14000000000004,18.25,182.88000000000002C19.59,181.99000000000004,20.93,181.01000000000002,22.19,181.49000000000004C26,179.46000000000004,19.44,183.73000000000005,22.71,183.48000000000005C24.18,183.82000000000005,26.72,184.44000000000005,27.04,184.94000000000005C25.099999999999998,185.24000000000007,23.759999999999998,186.01000000000005,22.47,184.86000000000004C20.09,185.57000000000005,17.89,186.31000000000003,15.84,184.91000000000005C13.09,185.77000000000007,10.09,185.52000000000007,11.66,182.07000000000005C8.370000000000001,181.83000000000004,11.26,187.17000000000004,7.87,185.74000000000004C6.67,188.58000000000004,13.280000000000001,186.41000000000003,10.49,189.16000000000003C11.38,190.57000000000002,10.34,194.94000000000003,12.35,191.92000000000002C13.18,189.63000000000002,14.969999999999999,187.35000000000002,17.439999999999998,189.56C19.409999999999997,190.93,22.54,190.35,22.849999999999998,193.56C24.709999999999997,195.6,22.56,199.79,19.849999999999998,197.16C15.899999999999999,197.78,12.179999999999998,199.10999999999999,8.269999999999998,199.60999999999999C6.179999999999998,199.98999999999998,2.2899999999999974,199.52999999999997,3.8599999999999977,202.30999999999997C6.389999999999997,202.36999999999998,8.729999999999997,203.92999999999998,10.889999999999997,204.12999999999997C13.509999999999998,202.64999999999998,16.79,207.28999999999996,18.4,209.39999999999998C20.009999999999998,211.83999999999997,21.06,214.79999999999998,19.31,217.05999999999997C21.25,218.24999999999997,24.419999999999998,218.23999999999998,26.81,217.80999999999997C28.799999999999997,217.35999999999999,29.97,215.36999999999998,27.849999999999998,214.52999999999997C26.799999999999997,212.54999999999998,28.669999999999998,212.25999999999996,29.36,214.07999999999998C32.7,214.30999999999997,28.73,209.96999999999997,30.05,210.42999999999998C30.96,213.17999999999998,33.71,213.89,35.870000000000005,213.95999999999998C38.13,214.82,35.85,209.29999999999998,38.790000000000006,211.95C40.900000000000006,213.64999999999998,41.480000000000004,216.17,43.36000000000001,218.07999999999998C45.370000000000005,218.19,47.53000000000001,218.2,49.370000000000005,217.42999999999998C51.190000000000005,219.54999999999998,55.050000000000004,219.7,57.620000000000005,219.65999999999997C59.42,218.14999999999998,56.07000000000001,214.99999999999997,58.57000000000001,214.56999999999996C59.510000000000005,217.13999999999996,61.81000000000001,214.37999999999997,62.150000000000006,213.23999999999995C65.10000000000001,213.46999999999994,62.53000000000001,210.10999999999996,64.23,209.03999999999996C64.02000000000001,207.60999999999996,63.59,205.42999999999995,61.7,207.09999999999997C60.260000000000005,209.18999999999997,59.940000000000005,205.50999999999996,58,205.57999999999996C55.87,204.16999999999996,52.230000000000004,206.94999999999996,51.9,203.02999999999994C51.46,200.95999999999995,49.86,199.80999999999995,49.58,197.97999999999993C47.35,197.52999999999994,50.07,193.44999999999993,52.17,193.95999999999992C53.59,192.52999999999992,57.93,192.08999999999992,57.94,190.80999999999992C54.4,189.30999999999992,60.47,186.2599999999999,57.059999999999995,185.07999999999993C57.66,183.72999999999993,56.19,181.28999999999994,56.49999999999999,179.35999999999993C52.96999999999999,179.48999999999992,54.849999999999994,175.56999999999994,56.559999999999995,174.75999999999993C52.99999999999999,173.22999999999993,55.58,170.54999999999993,56.88999999999999,168.70999999999992C55.589999999999996,167.54999999999993,54.669999999999995,167.54999999999993,54.89999999999999,165.76999999999992C51.779999999999994,165.50999999999993,51.489999999999995,161.09999999999994,52.599999999999994,159.22999999999993C52.21999999999999,157.69999999999993,49.37,158.80999999999995,48.14999999999999,157.28999999999994C46.13999999999999,157.16999999999993,42.96999999999999,156.09999999999994,43.44999999999999,159.57999999999993C42.609999999999985,160.97999999999993,43.69999999999999,163.92999999999992,41.62999999999999,161.79999999999993C40.26999999999999,161.30999999999992,41.14999999999999,158.41999999999993,39.26999999999999,160.49999999999991C37.98999999999999,162.42999999999992,37.749999999999986,156.6399999999999,37.27999999999999,156.11999999999992ZM27.4,184.77L27.4,184.79000000000002L27.4,184.77Z"
+                                  fill="#fff3d4"
+                                  stroke="#FFA500"
+                                  stroke-width="1.5"
+                                  data-name="Area One">
+                            </path>
+                            <!-- Area One Label - Repositioned to fit inside -->
+                            <text x="20" y="175" class="area-label">Area One</text>
+                        </g>
+
+                        <!-- Area Two - Scaled up by 1.2x -->
+                        <g transform="scale(1.2) translate(-15, -30)">
+                            <path id="Area2-4" class="interactive-area"
+                                  d="M77.67,146.73C75.09,147.67,73.3,149.32999999999998,71.89,151.57C73.1,148.81,71.9,145.39,69.63,148.98999999999998C66.77,148.45,64.78,151.01,62.309999999999995,151.33999999999997C62.35999999999999,148.95999999999998,57.169999999999995,148.45,57.339999999999996,151.06999999999996C55.69,151.75999999999996,54.55,153.61999999999998,56.8,154.89999999999998C58.22,156.30999999999997,53.61,156.01999999999998,55.589999999999996,158.48C56.339999999999996,161.26999999999998,52.97,157.95,52.63999999999999,160.22C50.60999999999999,162.47,53.56999999999999,165.35999999999999,55.36999999999999,166.33C54.47999999999999,168.14000000000001,59.13999999999999,168.20000000000002,56.30999999999999,169.95000000000002C54.039999999999985,171.28000000000003,54.61999999999999,174.05,57.01999999999999,174.63000000000002C54.64999999999999,175.62000000000003,53.47999999999999,179.29000000000002,56.83999999999999,179.56000000000003C56.08999999999999,181.36000000000004,57.17999999999999,183.63000000000002,58.18999999999999,183.45000000000002C55.959999999999994,184.9,60.25999999999999,186.76000000000002,57.16999999999999,188.26000000000002C55.84999999999999,189.89000000000001,60.55999999999999,192.07000000000002,56.79999999999999,191.72000000000003C56.79999999999999,193.40000000000003,60.19999999999999,191.55000000000004,61.39999999999999,192.36C63.56999999999999,191.21,61.489999999999995,195.83,64.24,194.01000000000002C67.02,191.50000000000003,69.36,196.29000000000002,72.39999999999999,194.12000000000003C73.67999999999999,192.91000000000003,76.60999999999999,194.28000000000003,76.10999999999999,191.40000000000003C78.46999999999998,189.29000000000002,81.63999999999999,191.08000000000004,82.65999999999998,193.47000000000003C85.75999999999998,191.81000000000003,88.31999999999998,195.26000000000002,91.17999999999998,194.91000000000003C92.26999999999998,196.04000000000002,92.48999999999998,199.54000000000002,93.71999999999998,196.58C95.48999999999998,197.27,98.41999999999999,193.91000000000003,98.07999999999998,197.58C96.65999999999998,199.5,98.01999999999998,203.56,100.36999999999999,200.83C102.52,199.5,103.60999999999999,197.31,104.07999999999998,194.99C102.52999999999999,193.19,107.10999999999999,193.70000000000002,108.17999999999998,192.82000000000002C110.73999999999998,193.32000000000002,111.01999999999998,198.53000000000003,113.47999999999998,195.42000000000002C115.95999999999998,194.9,118.23999999999998,193.21,117.82999999999997,190.19000000000003C120.48999999999997,191.54000000000002,118.20999999999997,186.21000000000004,121.50999999999998,187.12000000000003C123.80999999999997,187.88000000000002,122.38999999999997,185.91000000000003,124.24999999999997,185.44000000000003C125.17999999999998,182.98000000000002,127.50999999999998,187.54000000000002,128.12999999999997,184.70000000000002C130.99999999999997,184.65,128.40999999999997,181.21,130.87999999999997,181.03000000000003C130.20999999999998,179.15000000000003,130.77999999999997,176.91000000000003,130.25999999999996,174.96000000000004C131.82999999999996,173.50000000000003,132.50999999999996,169.66000000000003,130.84999999999997,168.18000000000004C130.48999999999995,169.50000000000003,127.98999999999997,171.74000000000004,128.76999999999995,168.93000000000004C128.18999999999994,166.65000000000003,126.52999999999996,167.89000000000004,125.76999999999995,168.27000000000004C125.37999999999995,166.08000000000004,122.06999999999995,166.58000000000004,121.50999999999995,163.98000000000005C119.49999999999994,163.02000000000004,120.58999999999995,167.94000000000005,118.89999999999995,165.31000000000006C117.96999999999994,167.42000000000007,117.17999999999995,163.46000000000006,116.64999999999995,162.67000000000007C116.41999999999994,159.98000000000008,111.62999999999995,166.24000000000007,113.53999999999995,162.29000000000008C115.65999999999995,160.89000000000007,113.03999999999995,157.74000000000007,112.11999999999995,160.39000000000007C110.17999999999995,161.54000000000008,109.19999999999995,162.31000000000006,107.26999999999995,161.49000000000007C104.36999999999995,161.37000000000006,107.78999999999995,163.03000000000006,105.16999999999996,163.98000000000008C101.58999999999996,164.76000000000008,99.97999999999996,169.67000000000007,96.66999999999996,169.46000000000006C97.15999999999995,172.82000000000008,93.92999999999996,169.27000000000007,94.60999999999996,167.65000000000006C91.65999999999995,166.55000000000007,89.87999999999995,164.41000000000005,89.90999999999995,161.27000000000007C87.90999999999995,159.27000000000007,84.46999999999996,157.64000000000007,84.79999999999995,154.46000000000006C83.84999999999995,153.39000000000007,78.00999999999995,153.38000000000005,81.41999999999996,151.37000000000006C81.88999999999996,148.61000000000007,77.29999999999995,150.18000000000006,77.75999999999996,152.48000000000008C77.31999999999996,154.21000000000006,75.48999999999997,154.89000000000007,77.10999999999996,152.87000000000006C78.43999999999996,151.40000000000006,78.54999999999995,148.25000000000006,77.63999999999996,146.73000000000008Z"
+                                  fill="#fff3d4"
+                                  stroke="#FFA500"
+                                  stroke-width="1.5"
+                                  data-name="Area Two">
+                            </path>
+                            <!-- Area Two Label - Repositioned to fit inside -->
+                            <text x="90" y="180" class="area-label">Area Two</text>
+                        </g>
+
+                        <!-- Area Three - Scaled up by 1.2x -->
+                        <g transform="scale(1.2) translate(-15, -30)">
+                            <path id="Area3-5" class="interactive-area"
+                                  d="M78.99,190.76C75.58,189.63,76.78999999999999,194.67999999999998,73.66999999999999,193.66C72.25999999999999,194.06,72.47999999999999,195.27,70.67999999999999,194.48C69.55,195.26999999999998,67.99,194.1,67.27999999999999,194.01C66.43999999999998,191.73,61.19999999999999,196.97,62.51999999999999,192.70999999999998C60.59999999999999,192.01999999999998,57.90999999999999,192.62999999999997,55.70999999999999,192.39C53.149999999999984,193.88,49.22999999999999,193.82,48.819999999999986,197.35999999999999C50.47999999999998,197.80999999999997,50.08999999999999,198.54,50.359999999999985,200.07999999999998C52.649999999999984,201.35999999999999,51.73999999999999,206.79,55.569999999999986,204.92999999999998C57.83999999999999,204.35999999999999,59.77999999999999,206.46999999999997,60.91999999999999,207.46999999999997C62.00999999999999,205.71999999999997,64.82,206.07999999999998,64.12999999999998,208.41999999999996C64.22999999999998,209.96999999999997,63.01999999999998,211.25999999999996,63.829999999999984,213.18999999999997C61.62999999999998,212.47999999999996,60.79999999999998,217.76999999999998,58.15999999999998,214.94999999999996C56.72999999999998,215.88999999999996,59.38999999999998,217.92999999999995,57.969999999999985,219.41999999999996C58.759999999999984,222.52999999999997,62.219999999999985,226.22999999999996,65.17999999999998,223.30999999999995C63.21999999999998,221.48999999999995,66.34999999999998,222.26999999999995,67.25999999999998,220.51999999999995C68.78999999999998,219.17999999999995,69.10999999999997,219.04999999999995,67.97999999999998,220.97999999999996C67.01999999999998,221.98999999999995,64.54999999999997,224.27999999999997,67.59999999999998,224.06999999999996C69.08999999999997,224.51999999999995,71.04999999999998,228.42999999999998,72.36999999999998,226.94999999999996C72.09999999999998,224.41999999999996,76.19999999999997,223.89999999999995,73.46999999999997,221.50999999999996C74.51999999999997,222.13999999999996,76.17999999999996,220.54999999999995,75.58999999999997,222.65999999999997C78.56999999999998,223.64999999999998,74.64999999999998,225.68999999999997,73.14999999999998,226.20999999999998C71.06999999999998,229.34999999999997,76.64999999999998,229.98,74.89999999999998,233.12999999999997C74.60999999999997,234.71999999999997,75.20999999999998,239.02999999999997,77.02999999999997,237.15999999999997C75.34999999999997,236.19999999999996,75.13999999999997,229.54999999999995,77.53999999999998,232.21999999999997C77.03999999999998,233.47999999999996,82.33999999999997,232.95999999999998,80.97999999999998,230.96999999999997C81.32999999999997,230.20999999999998,82.31999999999998,234.41999999999996,82.40999999999998,231.79999999999998C83.29999999999998,233.54,86.31999999999998,234.26999999999998,83.99999999999999,231.85999999999999C83.48999999999998,230.39,83.97999999999999,228.82999999999998,83.12999999999998,227.41C84.88999999999999,229.06,84.49999999999999,231.52,87.13999999999999,231.72C87.34999999999998,230.44,89.01999999999998,231.05,88.91999999999999,229.49C90.74999999999999,229.95000000000002,91.80999999999999,229.01000000000002,92.71,228.56C94.99,229.38,92.11999999999999,230.27,94.77,230.99C96.33999999999999,231.51000000000002,95.16,226.88,96.39,229.94C95.93,231.97,94.22,236.02,91.83,234.10999999999999C90.32,234.24999999999997,88.86,234.67,87.3,233.44C83.92999999999999,234.1,89.81,235.55,89.47,237.69C91.75,239.26,94.42,236.35999999999999,96.92999999999999,237.65C97.02,235.62,98.27,236.77,99.28999999999999,235.94C97.97999999999999,234.56,103.3,234.67,100.24999999999999,235.84C100.46999999999998,237.77,104.65999999999998,234.67000000000002,106.14999999999999,236.59C107.16,238.02,110.46,236.85,110.58999999999999,237.63C108.25999999999999,238.06,103.83999999999999,236.94,105.57999999999998,240.85999999999999C107.07999999999998,241.89,108.16999999999999,237.26,109.58999999999999,240.08999999999997C111.57999999999998,239.96999999999997,113.88999999999999,240.46999999999997,113.99,237.65999999999997C114.28,235.07999999999996,116.24,237.50999999999996,117.14999999999999,237.43999999999997C118.33999999999999,236.38999999999996,119.44999999999999,236.42999999999998,119.88999999999999,237.85999999999996C121.48999999999998,237.56999999999996,120.54999999999998,234.79999999999995,122.91999999999999,235.24999999999994C123.87999999999998,233.65999999999994,122.80999999999999,231.19999999999993,123.92999999999999,229.48999999999995C122.72,227.23999999999995,122.17999999999999,224.81999999999996,122.30999999999999,222.35999999999996C123.36999999999999,221.34999999999997,126.35999999999999,221.66999999999996,123.87999999999998,220.39999999999995C121.93999999999998,220.33999999999995,121.77999999999999,219.22999999999996,123.75999999999998,218.73999999999995C124.64999999999998,217.41999999999996,127.24999999999997,214.66999999999996,124.79999999999998,214.13999999999996C122.32999999999998,216.06999999999996,122.24999999999999,210.73999999999995,124.11999999999998,210.09999999999997C123.54999999999998,206.84999999999997,120.89999999999998,205.28999999999996,117.98999999999998,204.68999999999997C115.58999999999997,205.08999999999997,113.73999999999998,204.78999999999996,115.52999999999999,202.19999999999996C116.12999999999998,199.93999999999997,121.02999999999999,201.63999999999996,119.61999999999999,198.96999999999997C117.86999999999999,198.74999999999997,115.77999999999999,201.66999999999996,116.28999999999999,198.33999999999997C116.3,194.92999999999998,112.97,195.45999999999998,111.44999999999999,196.89C110.57,193.77999999999997,107.96999999999998,192.17,105.08999999999999,193.88C102.93999999999998,193.87,105.35,196.85,103.03999999999999,197.76C102.94999999999999,199.82,99.16999999999999,202.67999999999998,97.72999999999999,201.6C96.52,200.21,99.78999999999999,194.32999999999998,96.16,196.39C94.78,196.92999999999998,93.28,196.72,92.53999999999999,198.45C92.35999999999999,196.07,90.94999999999999,194.22,88.49,194.75C86.99,192.22,83.6,194.01,82.1,193.19C81.33,192.02,80.77,190.54,79,190.76Z"
+                                  fill="#fff3d4"
+                                  stroke="#FFA500"
+                                  stroke-width="1.5"
+                                  data-name="Area Three">
+                            </path>
+                            <!-- Area Three Label - Repositioned to fit inside -->
+                            <text x="85" y="215" class="area-label">Area Three</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Buttons in a single line, smaller and cuter -->
+                <div class="btn-group-sm mt-3" role="group" aria-label="Area selection">
+                    <button type="button" class="btn btn-outline-warning area-select-btn" data-area="Area1-3">Area 1</button>
+                    <button type="button" class="btn btn-outline-warning area-select-btn" data-area="Area2-4">Area 2</button>
+                    <button type="button" class="btn btn-outline-warning area-select-btn" data-area="Area3-5">Area 3</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">View Report</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="users" class="form-label">Select Date: </label>
+                <select style="width:100%" name="users" class="form-control">
+                    <option value="0">Protocol-1</option>
+                    <option value="1">Protocol-2</option>
+                    <option value="2">Protocol-3</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="@Url.Action("Reports","SHEMS")" type="button" class="btn btn-primary">Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    let timerInterval;
+    let isProtocolRunning = false; // Track protocol state
+    let assemblyCharts = []; // Store all chart instances
+
+    // Function to create a pie chart
+    function createPieChart(chartId, data, labels, colors) {
+        const ctx = document.getElementById(chartId).getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels, // Labels for the chart
+                datasets: [{
+                    data: data, // Data points
+                    backgroundColor: colors, // Colors for each segment
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom', // Position of the legend
+                        labels: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        return chart;
+    }
+
+    // Function to start the timer
+    function startTimer() {
+        const timerElement = document.getElementById('timer');
+        let seconds = 0;
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            seconds++;
+            const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(seconds % 60).padStart(2, '0');
+            timerElement.textContent = `${hrs}:${mins}:${secs}`;
+        }, 1000);
+    }
+
+    // Function to stop the timer
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function pieChartupdate()
+    {
+         // Now fetch data from your API
+        $.ajax({
+            url: '/SHEMS/GetPieChartRatio', // 🔁 Replace with actual controller name
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                 const allData = [
+                     [data.assembly1.employees, data.assembly1.others],
+                     [data.assembly2.employees, data.assembly2.others],
+                     [data.assembly3.employees, data.assembly3.others]
+                 ];
+
+                 const updatedData = allData.map(entry => {
+                     const sum = entry[0] + entry[1];
+                     return sum === 0 ? [1, 0] : entry; // 👈 Fix: use placeholder if both values are 0
+                 });
+
+
+                   var a1 = data.assembly1.employees + ":" + data.assembly1.others
+                   var a2 = data.assembly2.employees + ":" + data.assembly2.others
+                   var a3 = data.assembly3.employees + ":" + data.assembly3.others
+
+                 // Update DOM counts
+                 $('#assembly1Count').text(a1);
+                 $('#assembly2Count').text(a2);
+                 $('#assembly3Count').text(a3);
+
+                 // Update chart data
+                 for (let i = 0; i < assemblyCharts.length; i++) {
+                     assemblyCharts[i].data.datasets[0].data = updatedData[i];
+                     assemblyCharts[i].update();
+                 }
+            },
+            error: function (xhr, status, error) {
+                console.error('Failed to fetch chart data:', error);
+            }
+        });
+    }
+
+    // Attach SweetAlert2 to the Protocol button
+    document.getElementById('startProtocolBtn').addEventListener('click', () => {
+        if (!isProtocolRunning) {
+            // Start Protocol Confirmation
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to start the protocol?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Start',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    isProtocolRunning = true;
+                    startTimer();
+                    resetDashboard();
+                    const btn = document.getElementById('startProtocolBtn');
+                    btn.innerHTML = '<i class="fas fa-stop"></i> STOP PROTOCOL';
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-danger');
+                    Swal.fire('Started!', 'The protocol has been started.', 'success');
+                }
+            });
+        } else {
+            // Stop Protocol Confirmation
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to stop the protocol?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Stop',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    $.ajax({
+                        url: '@Url.Action("TurnOffAlert", "FireDetection")',
+                        type: 'POST',
+                        dataType: 'json',
+                        success: function (data) {
+
+                             isProtocolRunning = false;
+                             stopTimer();
+                             const btn = document.getElementById('startProtocolBtn');
+                             btn.innerHTML = '<i class="fas fa-play"></i> START PROTOCOL';
+                             btn.classList.remove('btn-danger');
+                             btn.classList.add('btn-success');
+                             Swal.fire('Stopped!', 'The protocol has been stopped.', 'success');
+
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Failed to fetch chart data:', error);
+                        }
+                    });
+                }
+            });
+        }
+    });
+
+    // Function to reset charts and counts
+    function resetDashboard() {
+        // Reset totals
+        // document.getElementById('totalInsidePlant').textContent = 0;
+        // document.getElementById('totalMissing').textContent = 0;
+
+        // Reset assembly counts
+        document.getElementById('assembly1Count').textContent = 0;
+        document.getElementById('assembly2Count').textContent = 0;
+        document.getElementById('assembly3Count').textContent = 0;
+
+        // Reset chart data
+        const resetData = [1, 0];
+        assemblyCharts.forEach(chart => {
+            chart.data.datasets[0].data = resetData;
+            chart.update();
+        });
+    }
+
+    // Data for all assemblies with orange gradient colors
+    const assemblyData = [
+        {
+            id: 'assembly1PieChart',
+            data: [10, 2],
+            labels: ['Employees', 'Others'],
+            colors: ['#FFA07A', '#FFDAB9']
+        },
+        {
+            id: 'assembly2PieChart',
+            data: [8, 4],
+            labels: ['Employees', 'Others'],
+            colors: ['#FFA07A', '#FFDAB9']
+        },
+        {
+            id: 'assembly3PieChart',
+            data: [7, 5],
+            labels: ['Employees', 'Other'],
+            colors: ['#FFA07A', '#FFDAB9']
+        }
+    ];
+
+    // Render all pie charts and store instances
+    assemblyCharts = assemblyData.map(assembly => createPieChart(assembly.id, assembly.data, assembly.labels, assembly.colors));
+
+   // resetDashboard();
+
+   pieChartupdate();
+
+    // User data card and table functionality
+    $(document).ready(function () {
+        // Handle eye button click
+        $(document).on("click", ".view-user-btn", function () {
+            // Get the row that contains this button
+            const row = $(this).closest('tr');
+
+            // Clone the row for the selected users table (without the action column)
+            const clonedRow = row.clone();
+            clonedRow.find('td:last-child').remove(); // Remove the action column
+
+            // Add the cloned row to the selected users table
+            $("#selectedUsersTable tbody").append(clonedRow);
+
+            // Remove the original row from the available users table
+            row.remove();
+        });
+
+        // Search functionality for available users table
+        $("#availableSearchInput").on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $("#availableUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Search functionality for selected users table
+        $("#selectedSearchInput").on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $("#selectedUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Search button click handlers
+        $("#availableSearchBtn").click(function () {
+            const value = $("#availableSearchInput").val().toLowerCase();
+            $("#availableUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        $("#selectedSearchBtn").click(function () {
+            const value = $("#selectedSearchInput").val().toLowerCase();
+            $("#selectedUsersTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+            });
+        });
+
+        // Add the enhancement function to apply the fancy styling
+        enhanceUserCards();
+
+        // Add animation to the stats values
+        animateStatsValues();
+
+
+
+    });
+
+    // Function to enhance the user cards with fancy styling
+    function enhanceUserCards() {
+        // Add classes to the user cards
+        const userCards = document.querySelectorAll(".row.mt-4 .card");
+        userCards.forEach((card) => {
+            card.classList.add("user-card");
+
+            // Find the header div and add class
+            const header = card.querySelector(".d-flex.justify-content-between");
+            if (header) {
+                header.classList.add("user-card-header");
+            }
+
+            // Enhance search inputs and buttons
+            const searchInput = card.querySelector('input[type="text"]');
+            if (searchInput) {
+                searchInput.classList.add("fancy-search-input");
+            }
+
+            const searchBtn = card.querySelector(".btn-outline-secondary");
+            if (searchBtn) {
+                searchBtn.classList.add("fancy-search-btn");
+                searchBtn.classList.remove("btn-outline-secondary");
+            }
+
+            // Enhance tables
+            const table = card.querySelector("table");
+            if (table) {
+                table.classList.add("fancy-table");
+            }
+        });
+
+        // Enhance eye buttons
+        const eyeButtons = document.querySelectorAll(".view-user-btn");
+        eyeButtons.forEach((btn) => {
+            btn.classList.add("cute-eye-btn");
+            btn.classList.remove("btn-primary");
+
+            // Add a subtle animation when clicking the button
+            btn.addEventListener("click", function (e) {
+                this.style.transform = "scale(0.9)";
+                setTimeout(() => {
+                    this.style.transform = "";
+                }, 150);
+
+                // Add a small confetti effect
+                createConfetti(e.clientX, e.clientY);
+            });
+        });
+
+        // Enhance badges
+        const successBadges = document.querySelectorAll(".badge.bg-success");
+        successBadges.forEach((badge) => {
+            badge.classList.add("fancy-badge-success");
+            badge.classList.remove("bg-success");
+        });
+
+        const dangerBadges = document.querySelectorAll(".badge.bg-danger");
+        dangerBadges.forEach((badge) => {
+            badge.classList.add("fancy-badge-danger");
+            badge.classList.remove("bg-danger");
+        });
+    }
+
+    // Function to animate the stats values
+    function animateStatsValues() {
+        const statValues = document.querySelectorAll('.stat-value');
+
+        statValues.forEach(statValue => {
+            const finalValue = statValue.textContent;
+            const isDecimal = finalValue.includes('.');
+
+            // Start from zero
+            statValue.textContent = '0';
+
+            // Determine increment based on final value
+            const finalNumValue = parseFloat(finalValue.replace(/,/g, ''));
+            const duration = 1500; // Animation duration in ms
+            const steps = 50; // Number of steps
+            const increment = finalNumValue / steps;
+
+            let currentValue = 0;
+            let currentStep = 0;
+
+            const interval = setInterval(() => {
+                currentStep++;
+                currentValue += increment;
+
+                if (currentStep >= steps) {
+                    clearInterval(interval);
+                    statValue.textContent = finalValue;
+                } else {
+                    if (isDecimal) {
+                        statValue.textContent = currentValue.toFixed(2);
+                    } else {
+                        statValue.textContent = Math.floor(currentValue).toLocaleString();
+                    }
+                }
+            }, duration / steps);
+        });
+    }
+
+    // Simple confetti effect when clicking the eye button
+    function createConfetti(x, y) {
+        const colors = ["#FFA500", "#FFB700", "#FFD700", "#FFCC00"];
+
+        for (let i = 0; i < 15; i++) {
+            const div = document.createElement("div");
+            div.style.position = "fixed";
+            div.style.left = x - 10 + Math.random() * 20 + "px";
+            div.style.top = y - 10 + Math.random() * 20 + "px";
+            div.style.width = 3 + Math.random() * 5 + "px";
+            div.style.height = 3 + Math.random() * 5 + "px";
+            div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            div.style.borderRadius = "50%";
+            div.style.pointerEvents = "none";
+            div.style.zIndex = "9999";
+            div.style.opacity = "1";
+            div.style.transform = `translate(${(Math.random() - 0.5) * 50}px, ${(Math.random() - 0.5) * 50}px)`;
+            div.style.transition = "all 0.8s ease";
+
+            document.body.appendChild(div);
+
+            setTimeout(() => {
+                div.style.opacity = "0";
+                div.style.transform = `translate(${(Math.random() - 0.5) * 100}px, ${(Math.random() - 0.5) * 100}px)`;
+                setTimeout(() => {
+                    document.body.removeChild(div);
+                }, 800);
+            }, 100);
+        }
+    }
+
+
+
+
+</script>
+@*justgage*@
+<script>
+    function drawGauge(id, value) {
+        const canvas = document.getElementById(`gaugeCanvas${id}`);
+        const ctx = canvas.getContext('2d');
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height;
+        const radius = 80;
+        const lineWidth = 12;
+
+        let currentValue = parseInt(document.getElementById(`percentage${id}`).textContent);
+        const percentage = document.getElementById(`percentage${id}`);
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Background arc
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, Math.PI, 2 * Math.PI);
+            ctx.strokeStyle = '#eee';
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+
+            // Compute dynamic arc color (light green to red)
+            const greenStart = { r: 144, g: 238, b: 144 }; // Light green
+            const redEnd = { r: 255, g: 0, b: 0 }; // Red
+            const progress = currentValue / 100;
+            const r = Math.round(greenStart.r + (redEnd.r - greenStart.r) * progress);
+            const g = Math.round(greenStart.g + (redEnd.g - greenStart.g) * progress);
+            const b = Math.round(greenStart.b + (redEnd.b - greenStart.b) * progress);
+            const arcColor = `rgb(${r}, ${g}, ${b})`;
+
+            // Foreground arc
+            const angle = Math.PI + (currentValue / 100) * Math.PI;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, Math.PI, angle);
+            ctx.strokeStyle = arcColor;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            // Pointer triangle (fixed gray)
+            const triangleAngle = angle;
+            const pointerX = centerX + (radius - 5) * Math.cos(triangleAngle);
+            const pointerY = centerY + (radius - 5) * Math.sin(triangleAngle);
+
+            const side = 10;
+            ctx.beginPath();
+            ctx.moveTo(pointerX, pointerY);
+            ctx.lineTo(
+                pointerX - side * Math.cos(triangleAngle - 0.2),
+                pointerY - side * Math.sin(triangleAngle - 0.2)
+            );
+            ctx.lineTo(
+                pointerX - side * Math.cos(triangleAngle + 0.2),
+                pointerY - side * Math.sin(triangleAngle + 0.2)
+            );
+            ctx.closePath();
+
+            ctx.fillStyle = "#666"; // fixed gray
+            ctx.fill();
+
+            percentage.textContent = `${currentValue}%`;
+
+            if (currentValue < value) {
+                currentValue++;
+                requestAnimationFrame(animate);
+            } else if (currentValue > value) {
+                currentValue--;
+                requestAnimationFrame(animate);
+            }
+        }
+
+        animate();
+    }
+
+    function refreshGauge(id) {
+        const randomValue = Math.floor(Math.random() * 101);
+        drawGauge(id, randomValue);
+    }
+
+    // Initialize both gauges on page load
+    window.onload = () => {
+        drawGauge(1, 0);
+        drawGauge(2, 0);
+    };
+</script>
+
+<script>
+    
+    $(document).ready(function (){
+        areaStatus();
+    });
+
+    function areaStatus()
+    {
+         $.ajax({
+              url: '@Url.Action("GetAreasStatus", "FireDetection")', 
+              type: 'GET',
+              dataType: 'json',
+              success: function(response) {
+                        // Check the status code
+                        if (response.code === 200) {
+
+                            $('path.interactive-area').removeClass('active');
+
+                            debugger;
+
+                            // Successfully fetched data
+                            let message = response.message;
+                            let details = response.details;
+
+                            if(details!=null)
+                            {
+                                if(details[0].BuildingAreaId == 3 && details[0].life == false)
+                                {
+                                    $('#Area1-3').addClass('active');
+                                }
+
+                                if(details[1].BuildingAreaId == 5  && details[1].life == false)
+                                {
+                                    $('#Area2-4').addClass('active');
+                                }
+
+                                if(details[2].BuildingAreaId == 6  && details[2].life == false)
+                                {
+                                    $('#Area3-5').addClass('active');
+                                }
+                            }
+                        } 
+                        else {
+                        }
+                    },
+              error: function(xhr, status, error) {
+                        // Handle error
+                        $('#result').html('<h3>Error occurred while fetching data.</h3>');
+                    }
+         });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // DOM Elements
+        const openMapModalBtn = document.getElementById('openMapModalBtn');
+        const mapModal = document.getElementById('interactiveMapModal');
+        const areaButtons = document.querySelectorAll('.area-select-btn');
+        const mapAreas = document.querySelectorAll('.interactive-area');
+        const areaTooltip = document.getElementById('areaTooltip');
+
+        let selectedArea = null;
+
+        // Open modal when button is clicked
+        if (openMapModalBtn) {
+            openMapModalBtn.addEventListener('click', function () {
+                const modalInstance = new bootstrap.Modal(mapModal);
+                modalInstance.show();
+                areaStatus();
+            });
+        }
+
+        // Handle area button clicks
+        areaButtons.forEach(button => {
+            button.addEventListener('click', function () {
+
+                debugger;
+
+                const areaId = this.dataset.area;
+                selectArea(areaId);
+            });
+        });
+
+        // Handle map area mouseover for tooltip only
+        mapAreas.forEach(area => {
+            // Mouseover event for tooltip
+            area.addEventListener('mousemove', function (e) {
+                const areaName = this.getAttribute('data-name');
+
+                // Get the map container's position
+                const mapContainer = document.querySelector('.map-container');
+                const containerRect = mapContainer.getBoundingClientRect();
+
+                // Calculate position relative to the container
+                const x = e.clientX - containerRect.left;
+                const y = e.clientY - containerRect.top;
+
+                areaTooltip.textContent = areaName;
+                areaTooltip.style.left = (x + 10) + 'px';
+                areaTooltip.style.top = (y - 30) + 'px';
+                areaTooltip.style.display = 'block';
+            });
+
+            // Mouseout event to hide tooltip
+            area.addEventListener('mouseout', function () {
+                areaTooltip.style.display = 'none';
+            });
+        });
+
+        // Function to select an area
+        function selectArea(areaId) {
+
+            // Reset all areas
+            mapAreas.forEach(area => {
+                area.classList.remove('active');
+            });
+
+            // Reset all buttons
+            areaButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Set selected area
+            selectedArea = areaId;
+
+            // Highlight selected area on map
+            const selectedMapArea = document.getElementById(areaId);
+            if (selectedMapArea) {
+                selectedMapArea.classList.add('active');
+            }
+
+            // Highlight selected button
+            areaButtons.forEach(button => {
+                if (button.dataset.area === areaId) {
+                    button.classList.add('active');
+                }
+            });
+        }
+    });
+</script>
+

@@ -1,0 +1,55 @@
+﻿@model FypProject.Database.Tables.Devices
+@{
+    ViewData["Title"] = "AddDevice";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@using (Html.BeginForm("AddDevice", "SHEMS", FormMethod.Post))
+{
+    <div class="row">
+        <div class="col-12 grid-margin">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-shems"><b>Add Device</b></h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3 mt-3">
+                                @Html.TextBoxFor(m => m.DeviceName, new { @class = "form-control", id = "pointNo", placeholder = "Reference No" })
+                                <label for="pointNo">Device Name</label>
+                                @Html.ValidationMessageFor(m => m.DeviceName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3 mt-3">
+                                @Html.TextBoxFor(m => m.IpAddress, new { @class = "form-control", id = "area", placeholder = "Area" })
+                                <label for="area">Ip Address of Device</label>
+                                @Html.ValidationMessageFor(m => m.IpAddress, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-5">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div class="col-sm-9">
+                                        <button type="submit" class="btn btn-shems mr-2 ps-4 pe-4">
+                                            Submit
+                                        </button>
+                                        <button type="reset" class="btn btn-light ms-1 ps-4 pe-4">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+

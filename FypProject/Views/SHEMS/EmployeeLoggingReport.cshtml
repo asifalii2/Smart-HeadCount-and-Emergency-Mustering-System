@@ -1,0 +1,360 @@
+﻿@model List<FypProject.Models.ProtocolDetailsDTO>
+@{
+    ViewBag.Title = "Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background-color: #f5f5f5;
+    }
+
+    .report-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .report-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px 8px 0 0;
+        text-align: center;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .report-title {
+        color: #ff9500;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .summary-section {
+        display: flex;
+        justify-content: space-between;
+        padding: 20px;
+        background: white;
+    }
+
+    .summary-item {
+        text-align: center;
+    }
+
+    .summary-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+        .summary-value.green {
+            color: #28a745;
+        }
+
+        .summary-value.red {
+            color: #dc3545;
+        }
+
+    .time-info {
+        text-align: center;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    th {
+        background: #f8f9fa;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #495057;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .status-missing {
+        background: #dc3545;
+        color: white;
+    }
+
+    .status-reacted {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-container {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .print-btn {
+        background: #007bff;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .print-btn:hover {
+            background: #0056b3;
+        }
+
+</style>
+
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <button id="generatePDF" class="btn btn-shems print-btn">Export</button>
+        <h1 class="text-center text-shems">Report</h1>
+        <div class="settings-icon">
+            <i class="fas fa-file-alt" data-bs-toggle="modal" data-bs-target="#exampleModal"></i>
+            <a class="btn-edit"><i class="mx-2 fas fa-cog" data-toggle="modal" data-target="#report-modal"></i></a>
+
+
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <form asp-controller="SHEMS" asp-action="EmployeeLoggingReport" method="post">
+        <div class="row text-center mb-4">
+            <div class="col">
+                <h5>Select Date</h5>
+                <input type="date" name="fromDate" id="fromDate" class="form-control" />
+            </div>
+            <div class="col">
+                @* <h5>Users</h5>
+                <select class="form-control" name="user">
+                    <option value="All" selected>All</option>
+                    @if (ViewBag.allusers != null && ViewBag.allusers.Count > 0)
+                    {
+                        foreach (var item in ViewBag.allUsers)
+                        {
+                            <option value="@item.userID">@item.E_Name</option>
+                        }
+                    }
+                </select> *@
+            </div>
+            <div class="col">
+                <h5>Users</h5>
+                <select class="form-control" name="user">
+                    <option value="0" selected>Select User</option>
+                    @if (ViewBag.allusers != null && ViewBag.allusers.Count > 0)
+                    {
+                        foreach (var item in ViewBag.allUsers)
+                        {
+                            <option value="@item.userID">@item.E_Name</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Generate Report</button>
+    </form>
+
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            if (ViewBag.user!=null)
+            {
+                <div class="row mb-3">
+                    <div class="col text-center">
+                        <h5 class="text-primary">@(ViewBag.user.E_Name + " - " + ViewBag.user.E_IdCard)</h5>
+                    </div>
+                </div>
+                
+            }
+
+            foreach (var group in Model)
+            {
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="text-center">Building Area</th>
+                                <th scope="col" class="text-center">DateTime</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.BuildingAreaPoint</td>
+                                    <td>@item.datetime</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info text-center">No records found for the selected date range.</div>
+        }
+    </div>
+</div>
+
+
+
+
+<script>
+    $("#btnReport").click(function () {
+        var selectedValue = $('#AttendanceDayz').val();
+        var urlAction = '@Url.Action("Report", "SHEMS")'; // Base URL from Razor
+        window.location.href = urlAction + '?repoDate=' + selectedValue;
+    });
+
+    $(document).ready(function() {
+        $('#generatePDF').click(function() {
+            generateAttendancePDF();
+        });
+    });
+
+    function generateAttendancePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Set font
+        doc.setFont("helvetica");
+
+        // Add title
+        doc.setFontSize(20);
+        doc.setTextColor(13, 110, 253); // Bootstrap primary color
+        doc.text('Building Access Report', 105, 25, { align: 'center' });
+
+        let currentY = 40;
+
+        // Check if there's data in the card body
+        const cardBody = $('.card .card-body');
+        const alertInfo = cardBody.find('.alert-info');
+
+        // Check if user information is available
+        const userHeader = cardBody.find('.row .col h5.text-primary').first();
+        if (userHeader.length > 0) {
+            doc.setFontSize(14);
+            doc.setTextColor(13, 110, 253);
+            doc.text(userHeader.text().trim(), 105, currentY, { align: 'center' });
+            currentY += 15;
+        }
+
+        // Add generation time
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        var currentTime = new Date().toLocaleString();
+        doc.text(`Generated: ${currentTime}`, 20, currentY);
+        currentY += 5;
+
+        // Add line separator
+        doc.setDrawColor(224, 224, 224);
+        doc.line(20, currentY, 190, currentY);
+        currentY += 10;
+
+        // If no records alert is shown
+        if (alertInfo.length > 0) {
+            doc.setFontSize(14);
+            doc.setTextColor(108, 117, 125);
+            doc.text('No records found for the selected date range.', 105, currentY + 20, { align: 'center' });
+        } else {
+            // Get the table data
+            const table = cardBody.find('.table-responsive table');
+
+            if (table.length > 0) {
+                // Prepare table data
+                const tableData = [];
+                table.find('tbody tr').each(function() {
+                    const row = [];
+                    $(this).find('td').each(function() {
+                        row.push($(this).text().trim());
+                    });
+                    if (row.length > 0) {
+                        tableData.push(row);
+                    }
+                });
+
+                // Add table if there's data
+                if (tableData.length > 0) {
+                    doc.autoTable({
+                        startY: currentY,
+                        head: [['Building Area', 'DateTime']],
+                        body: tableData,
+                        theme: 'grid',
+                        headStyles: {
+                            fillColor: [248, 249, 250],
+                            textColor: [73, 80, 87],
+                            fontStyle: 'bold',
+                            fontSize: 12,
+                            halign: 'center'
+                        },
+                        bodyStyles: {
+                            fontSize: 10,
+                            textColor: [0, 0, 0]
+                        },
+                        columnStyles: {
+                            0: { cellWidth: 70, halign: 'left' }, // Building Area
+                            1: { cellWidth: 70, halign: 'center' }  // DateTime
+                        },
+                        margin: { top: 10, right: 25, bottom: 20, left: 25 },
+                        tableWidth: 'auto'
+                    });
+                }
+            }
+        }
+
+        // Add footer with page numbers
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor(128, 128, 128);
+            doc.text(`Page ${i} of ${pageCount}`, 105, 285, { align: 'center' });
+        }
+
+        // Save the PDF
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        doc.save(`building_access_report_${timestamp}.pdf`);
+    }
+</script>

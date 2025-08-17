@@ -1,0 +1,175 @@
+﻿@model FypProject.Models.AdminDTO
+@{
+    ViewBag.Title = "Add Admin";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="employee-form-container">
+    <div class="form-header">
+        <h2 class="text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            Admin Registration
+        </h2>
+        <p>Add a new admin to the system with their details and access credentials</p>
+    </div>
+
+    @using (Html.BeginForm("CreateAdmin", "SHEMS", FormMethod.Post, new { @id = "UserSetp", enctype = "multipart/form-data" }))
+    {
+        <div class="form-content">
+            <!-- Image Section (Left) -->
+            
+
+            <!-- Form Fields Section (Right) -->
+            <div class="fields-section">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.userName, "User Name")
+                    <div class="has-icon">
+                        <span class="field-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <circle cx="12" cy="11" r="3"></circle>
+                                <path d="M17 18.5c-1.4-1-3.1-1.5-5-1.5s-3.6.5-5 1.5"></path>
+                            </svg>
+                        </span>
+                        @Html.TextBoxFor(model => model.userName, new { @class = "form-control", placeholder = "Enter UserName", style = "padding-left: 40px;"})
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.email, "Email Address")
+                    <div class="has-icon">
+                        <span class="field-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <circle cx="12" cy="11" r="3"></circle>
+                                <path d="M17 18.5c-1.4-1-3.1-1.5-5-1.5s-3.6.5-5 1.5"></path>
+                            </svg>
+                        </span>
+                        @Html.TextBoxFor(model => model.email, new { @class = "form-control", placeholder = "Enter EmaiAddress", style = "padding-left: 40px;"})
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-footer">
+            <a href="@Url.Action("ManagementList", "SHEMS")" class="btn btn-shems">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to List
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Create Admin
+            </button>
+        </div>
+    }
+</div>
+
+
+    <script>
+        $(document).ready(function () {
+            // Trigger file input when clicking on image container
+            $('#imageContainer').click(function () {
+            $('#postedImg').click();
+            });
+
+            // Image preview functionality
+                $('#postedImg').change(function () {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        $('#imagePreview').attr('src', e.target.result);
+                        $('#imagePreview').show();
+                        $('#imagePlaceholder').hide();
+                        $('.upload-overlay').text('Change photo');
+                    }
+
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Authentication method selection
+            $('.auth-method-card').click(function () {
+                $('.auth-method-card').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input[type="radio"]').prop('checked', true);
+            });
+
+            // Pre-select if there's a value
+            const currentMode = $('input[name="Mode"]:checked').val();
+            if (currentMode) {
+                $(`input[value="${currentMode}"]`).closest('.auth-method-card').addClass('selected');
+            }
+
+            // Form validation
+            $('#UserSetp').submit(function (e) {
+                const selectedMode = $('input[name="Mode"]:checked').val();
+                const imageInput = $('#postedImg')[0];
+
+                if ((selectedMode === 'Facial' || selectedMode === 'Both') && (!imageInput.files || imageInput.files.length === 0)) {
+                    e.preventDefault();
+
+                    // Create a more elegant error notification
+                    const notification = $('<div class="notification"></div>')
+                        .html(`
+                                <div class="notification-header">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                    </svg>
+                                    Photo Required
+                                </div>
+                                <div class="notification-body">
+                                    A photo is required for facial recognition authentication. Please upload an employee photo.
+                                </div>
+                                <div class="notification-progress">
+                                    <div class="notification-progress-bar"></div>
+                                </div>
+                            `)
+                        .appendTo('body')
+                        .addClass('show');
+
+                    setTimeout(function () {
+                        notification.removeClass('show');
+                        setTimeout(function () {
+                            notification.remove();
+                        }, 300);
+                    }, 4000);
+
+                    // Highlight the image upload area
+                    $('.image-preview-wrapper').css({
+                        'border': '2px solid #e63946',
+                        'box-shadow': '0 0 0 3px rgba(230, 57, 70, 0.3)'
+                    });
+
+                    setTimeout(function () {
+                        $('.image-preview-wrapper').css({
+                            'border': '2px dashed rgba(255, 183, 0, 0.3)',
+                            'box-shadow': '0 10px 20px rgba(0, 0, 0, 0.08)'
+                        });
+                    }, 2000);
+
+                    return false;
+                }
+
+                return true;
+            });
+        });
+    </script>
+
